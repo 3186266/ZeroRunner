@@ -108,7 +108,7 @@ struct LoginView: View {
         do {
             _ = try await api.sendCode(phone: phone)
             msg = "验证码已发送"
-        } catch { msg = error.localizedDescription; sending = false; countdown = 0 }
+        } catch { msg = error.zh; sending = false; countdown = 0 }
     }
 
     private func doLogin() async {
