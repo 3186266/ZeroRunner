@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "D9B3129FB6315B4A94F07D6A"
+               BlueprintIdentifier = "07479743468C5E21BA1F3569"
                BuildableName = "ZeroRunner.app"
                BlueprintName = "ZeroRunner"
                ReferencedContainer = "container:ZeroRunner.xcodeproj">
@@ -43,6 +43,13 @@
       shouldUseLaunchSchemeArgsEnv = "NO"
       savedToolIdentifier = ""
       useCustomWorkingDirectory = "NO">
+      <BuildableReference
+         BuildableIdentifier = "primary"
+         BlueprintIdentifier = "07479743468C5E21BA1F3569"
+         BuildableName = "ZeroRunner.app"
+         BlueprintName = "ZeroRunner"
+         ReferencedContainer = "container:ZeroRunner.xcodeproj">
+      </BuildableReference>
    </ProfileAction>
    <AnalyzeAction
       buildConfiguration = "Debug"

@@ -1,273 +1,266 @@
-    // !$*UTF8*$!
-    {
-        archiveVersion = 1;
-        classes = {};
-        objectVersion = 56;
-        objects = {
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
 
-        /* Begin PBXBuildFile section */
-    		E64B48F67DD55698B2381B90 /* ZeroRunnerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F0103BADAA551CA91639FA /* ZeroRunnerApp.swift */; };
-		57A1ED441CE15A7FA45F7FE4 /* DesignSystem/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19E3934FD04525D82D9E9A0 /* DesignSystem/Theme.swift */; };
-		CEFA5FD12FA95520B19F04AB /* Models/Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFE41DE2546C522D9DB3359A /* Models/Models.swift */; };
-		CB85F52CEE705F7C9A5C1F34 /* Models/AnyCodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB978D2DE6855D2089C3B101 /* Models/AnyCodable.swift */; };
-		97E8DB9D93AC5340BD60F4E7 /* Services/ApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D1521C29FD958A393EFE16C /* Services/ApiClient.swift */; };
-		20C6D62F57D659B384B1057B /* Services/CarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39E0139C6D2750BFA238F42E /* Services/CarStore.swift */; };
-		6724F757A71957A0A7DC2A8F /* Views/RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585F6F598D1B5605ADDABDFE /* Views/RootView.swift */; };
-		756D19D0B165520982B695CA /* Views/LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC7FA0450BE453BA8A54C204 /* Views/LoginView.swift */; };
-		D6879FBEEE39595EA14EE89B /* Views/HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0B012434545B6BB6E8518B /* Views/HomeView.swift */; };
-		7AFFA43D3B9552EEB292F448 /* Views/ControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE14D7F765B53838C3F2284 /* Views/ControlView.swift */; };
-		01903E1860AA551988BC85EF /* Views/LocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA92E84570D45A58B2771333 /* Views/LocationView.swift */; };
-		F52447ECC09C5CE884122A18 /* Views/TripsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C206FA74468954D2A044DE90 /* Views/TripsView.swift */; };
-		E3D83F02F44E5445AF6B520C /* Views/ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5556C73A2C33559EA5BD87D3 /* Views/ProfileView.swift */; };
-        /* End PBXBuildFile section */
+/* Begin PBXBuildFile section */
+		B6D6FC3A8BFF59EF9BD58C25 /* ZeroRunnerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C7A268EBD153038085F850 /* ZeroRunnerApp.swift */; };
+		B1D549C056AC5978BCED5B23 /* DesignSystem/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDF0B15FF9D5B138AB60ACD /* DesignSystem/Theme.swift */; };
+		67D61271C9A4594C9BB13275 /* Models/Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B8EB2699A25CCCBBCAE2AE /* Models/Models.swift */; };
+		1BEAAFD3EBCC58B39F7602A1 /* Models/AnyCodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BF18E53BB2B5A9CA9658761 /* Models/AnyCodable.swift */; };
+		A76D42B4B7A553E79B250F39 /* Services/ApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBA8F594ADA5D758D56CC04 /* Services/ApiClient.swift */; };
+		A884F95148B656D6A700A5E3 /* Services/CarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D4ABAEA9F975B8C80F01F3C /* Services/CarStore.swift */; };
+		FD44AE77946B5EC4BBF28B58 /* Views/RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368CD4B8622D5A7491C2EF6B /* Views/RootView.swift */; };
+		D8D3574BDD9357FAAED68F6D /* Views/LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CB38983B3B056A4A14066FE /* Views/LoginView.swift */; };
+		179F4CB2FAC45A9384804400 /* Views/HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CED2BD1F6FF5CF1B95EEE73 /* Views/HomeView.swift */; };
+		A85637485070536F9168CDD8 /* Views/ControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD87889996295670A80B886F /* Views/ControlView.swift */; };
+		069933A00B06586BACC600C6 /* Views/LocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 622057A2AF595769B43EDE77 /* Views/LocationView.swift */; };
+		735F008425CB5BE88CD8C1C3 /* Views/TripsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5CD2BB6A73E534CA927F1BC /* Views/TripsView.swift */; };
+		E39FBE01939A5D4DB194621F /* Views/ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590D70C1BC115823832F62C2 /* Views/ProfileView.swift */; };
+/* End PBXBuildFile section */
 
-        /* Begin PBXFileReference section */
-        464120BE58E35723ABFE6B9A /* ZeroRunner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZeroRunner.app; sourceTree = BUILT_PRODUCTS_DIR; };
-    		89F0103BADAA551CA91639FA /* ZeroRunnerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZeroRunnerApp.swift"; sourceTree = "<group>"; };
-		F19E3934FD04525D82D9E9A0 /* DesignSystem/Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DesignSystem/Theme.swift"; sourceTree = "<group>"; };
-		DFE41DE2546C522D9DB3359A /* Models/Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/Models.swift"; sourceTree = "<group>"; };
-		DB978D2DE6855D2089C3B101 /* Models/AnyCodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/AnyCodable.swift"; sourceTree = "<group>"; };
-		5D1521C29FD958A393EFE16C /* Services/ApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/ApiClient.swift"; sourceTree = "<group>"; };
-		39E0139C6D2750BFA238F42E /* Services/CarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/CarStore.swift"; sourceTree = "<group>"; };
-		585F6F598D1B5605ADDABDFE /* Views/RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/RootView.swift"; sourceTree = "<group>"; };
-		DC7FA0450BE453BA8A54C204 /* Views/LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/LoginView.swift"; sourceTree = "<group>"; };
-		BA0B012434545B6BB6E8518B /* Views/HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/HomeView.swift"; sourceTree = "<group>"; };
-		3AE14D7F765B53838C3F2284 /* Views/ControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/ControlView.swift"; sourceTree = "<group>"; };
-		CA92E84570D45A58B2771333 /* Views/LocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/LocationView.swift"; sourceTree = "<group>"; };
-		C206FA74468954D2A044DE90 /* Views/TripsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/TripsView.swift"; sourceTree = "<group>"; };
-		5556C73A2C33559EA5BD87D3 /* Views/ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/ProfileView.swift"; sourceTree = "<group>"; };
-        /* End PBXFileReference section */
+/* Begin PBXFileReference section */
+	893BFC095F7B50499DFB29FF /* ZeroRunner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZeroRunner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7C7A268EBD153038085F850 /* ZeroRunnerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZeroRunnerApp.swift"; sourceTree = "<group>"; };
+		ACDF0B15FF9D5B138AB60ACD /* DesignSystem/Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DesignSystem/Theme.swift"; sourceTree = "<group>"; };
+		83B8EB2699A25CCCBBCAE2AE /* Models/Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/Models.swift"; sourceTree = "<group>"; };
+		1BF18E53BB2B5A9CA9658761 /* Models/AnyCodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/AnyCodable.swift"; sourceTree = "<group>"; };
+		8DBA8F594ADA5D758D56CC04 /* Services/ApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/ApiClient.swift"; sourceTree = "<group>"; };
+		5D4ABAEA9F975B8C80F01F3C /* Services/CarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/CarStore.swift"; sourceTree = "<group>"; };
+		368CD4B8622D5A7491C2EF6B /* Views/RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/RootView.swift"; sourceTree = "<group>"; };
+		8CB38983B3B056A4A14066FE /* Views/LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/LoginView.swift"; sourceTree = "<group>"; };
+		8CED2BD1F6FF5CF1B95EEE73 /* Views/HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/HomeView.swift"; sourceTree = "<group>"; };
+		AD87889996295670A80B886F /* Views/ControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/ControlView.swift"; sourceTree = "<group>"; };
+		622057A2AF595769B43EDE77 /* Views/LocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/LocationView.swift"; sourceTree = "<group>"; };
+		C5CD2BB6A73E534CA927F1BC /* Views/TripsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/TripsView.swift"; sourceTree = "<group>"; };
+		590D70C1BC115823832F62C2 /* Views/ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/ProfileView.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
 
-        /* Begin PBXFrameworksBuildPhase section */
-        8171EF2C82D956CA99A16AFF /* Frameworks */ = {
-            isa = PBXFrameworksBuildPhase;
-            buildActionMask = 2147483647;
-            files = ();
-            runOnlyForDeploymentPostprocessing = 0;
-        };
-        /* End PBXFrameworksBuildPhase section */
+/* Begin PBXFrameworksBuildPhase section */
+	5D7F661A420653CEBF70CC74 /* Frameworks */ = {
+		isa = PBXFrameworksBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+/* End PBXFrameworksBuildPhase section */
 
-        /* Begin PBXGroup section */
-        0FFCD53A75255B96A8EA0C00 = {
-            isa = PBXGroup;
-            children = (
-                0B2C25C3FB855D10923A9F33 /* Info.plist */,
-    			89F0103BADAA551CA91639FA /* file */,
-			F19E3934FD04525D82D9E9A0 /* file */,
-			DFE41DE2546C522D9DB3359A /* file */,
-			DB978D2DE6855D2089C3B101 /* file */,
-			5D1521C29FD958A393EFE16C /* file */,
-			39E0139C6D2750BFA238F42E /* file */,
-			585F6F598D1B5605ADDABDFE /* file */,
-			DC7FA0450BE453BA8A54C204 /* file */,
-			BA0B012434545B6BB6E8518B /* file */,
-			3AE14D7F765B53838C3F2284 /* file */,
-			CA92E84570D45A58B2771333 /* file */,
-			C206FA74468954D2A044DE90 /* file */,
-			5556C73A2C33559EA5BD87D3 /* file */,
-                464120BE58E35723ABFE6B9A /* Products */,
-            );
-            sourceTree = "<group>";
-        };
-        F06EE4709F17566FACBEE938 /* Products */ = {
-            isa = PBXGroup;
-            children = (
-                464120BE58E35723ABFE6B9A /* ZeroRunner.app */,
-            );
-            name = Products;
-            sourceTree = "<group>";
-        };
-        /* End PBXGroup section */
+/* Begin PBXGroup section */
+	83722EBDF2275C3E82FA8459 = {
+		isa = PBXGroup;
+		children = (
+			E7C7A268EBD153038085F850 /* ZeroRunnerApp.swift */,
+			ACDF0B15FF9D5B138AB60ACD /* DesignSystem/Theme.swift */,
+			83B8EB2699A25CCCBBCAE2AE /* Models/Models.swift */,
+			1BF18E53BB2B5A9CA9658761 /* Models/AnyCodable.swift */,
+			8DBA8F594ADA5D758D56CC04 /* Services/ApiClient.swift */,
+			5D4ABAEA9F975B8C80F01F3C /* Services/CarStore.swift */,
+			368CD4B8622D5A7491C2EF6B /* Views/RootView.swift */,
+			8CB38983B3B056A4A14066FE /* Views/LoginView.swift */,
+			8CED2BD1F6FF5CF1B95EEE73 /* Views/HomeView.swift */,
+			AD87889996295670A80B886F /* Views/ControlView.swift */,
+			622057A2AF595769B43EDE77 /* Views/LocationView.swift */,
+			C5CD2BB6A73E534CA927F1BC /* Views/TripsView.swift */,
+			590D70C1BC115823832F62C2 /* Views/ProfileView.swift */,
+			4BE188DA1CE754C89ACDFFBD /* Products */,
+		);
+		sourceTree = "<group>";
+	};
+	4BE188DA1CE754C89ACDFFBD /* Products */ = {
+		isa = PBXGroup;
+		children = (
+			893BFC095F7B50499DFB29FF /* ZeroRunner.app */,
+		);
+		name = Products;
+		sourceTree = "<group>";
+	};
+/* End PBXGroup section */
 
-        /* Begin PBXNativeTarget section */
-        D9B3129FB6315B4A94F07D6A /* ZeroRunner */ = {
-            isa = PBXNativeTarget;
-            buildConfigurationList = CF9661A3E1E05BE099E28915 /* Build configuration list for PBXNativeTarget "ZeroRunner" */;
-            buildPhases = (
-                46A6F80F5F125A5C8D0B42D0 /* Sources */,
-                8171EF2C82D956CA99A16AFF /* Frameworks */,
-                57AD14A9A1C3502AA941325D /* Resources */,
-            );
-            buildRules = ();
-            dependencies = ();
-            name = ZeroRunner;
-            productName = ZeroRunner;
-            productReference = 464120BE58E35723ABFE6B9A /* ZeroRunner.app */;
-            productType = "com.apple.product-type.application";
-        };
-        /* End PBXNativeTarget section */
+/* Begin PBXNativeTarget section */
+	07479743468C5E21BA1F3569 /* ZeroRunner */ = {
+		isa = PBXNativeTarget;
+		buildConfigurationList = 92C0B52DB14A5A4F992FD21B /* Build configuration list for PBXNativeTarget "ZeroRunner" */;
+		buildPhases = (
+			A8866DE06CCA5946B413B184 /* Sources */,
+			5D7F661A420653CEBF70CC74 /* Frameworks */,
+			131F1030391D5D14A0A79652 /* Resources */,
+		);
+		buildRules = (
+		);
+		dependencies = (
+		);
+		name = ZeroRunner;
+		productName = ZeroRunner;
+		productReference = 893BFC095F7B50499DFB29FF /* ZeroRunner.app */;
+		productType = "com.apple.product-type.application";
+	};
+/* End PBXNativeTarget section */
 
-        /* Begin PBXProject section */
-        F06EE4709F17566FACBEE938 /* Project object */ = {
-            isa = PBXProject;
-            attributes = {
-                BuildIndependentTargetsInParallel = 1;
-                LastSwiftUpdateCheck = 1500;
-                LastUpgradeCheck = 1500;
-                TargetAttributes = {
-                    D9B3129FB6315B4A94F07D6A = {
-                        CreatedOnToolsVersion = 15.0;
-                    };
-                };
-            };
-            buildConfigurationList = 902FDE30A6F75872A24FF7AD /* Build configuration list for PBXProject "ZeroRunner" */;
-            compatibilityVersion = "Xcode 14.0";
-            developmentRegion = en;
-            hasScannedForEncodings = 0;
-            knownRegions = ( en, Base, );
-            mainGroup = 0FFCD53A75255B96A8EA0C00;
-            productRefGroup = F06EE4709F17566FACBEE938 /* Products */;
-            projectDirPath = "";
-            projectRoot = "";
-            targets = (
-                D9B3129FB6315B4A94F07D6A /* ZeroRunner */,
-            );
-        };
-        /* End PBXProject section */
+/* Begin PBXProject section */
+	D4CA3ABB75C65295BF9834C6 /* Project object */ = {
+		isa = PBXProject;
+		attributes = {
+			BuildIndependentTargetsInParallel = 1;
+			LastSwiftUpdateCheck = 1500;
+			LastUpgradeCheck = 1500;
+			TargetAttributes = {
+				07479743468C5E21BA1F3569 = {
+					CreatedOnToolsVersion = 15.0;
+				};
+			};
+		};
+		buildConfigurationList = 50A8E5E144B958B19968466E /* Build configuration list for PBXProject "ZeroRunner" */;
+		compatibilityVersion = "Xcode 14.0";
+		developmentRegion = en;
+		hasScannedForEncodings = 0;
+		knownRegions = (
+			en,
+			Base,
+		);
+		mainGroup = 83722EBDF2275C3E82FA8459;
+		productRefGroup = 4BE188DA1CE754C89ACDFFBD /* Products */;
+		projectDirPath = "";
+		projectRoot = "";
+		targets = (
+			07479743468C5E21BA1F3569 /* ZeroRunner */,
+		);
+	};
+/* End PBXProject section */
 
-        /* Begin PBXResourcesBuildPhase section */
-        57AD14A9A1C3502AA941325D /* Resources */ = {
-            isa = PBXResourcesBuildPhase;
-            buildActionMask = 2147483647;
-            files = ();
-            runOnlyForDeploymentPostprocessing = 0;
-        };
-        /* End PBXResourcesBuildPhase section */
+/* Begin PBXResourcesBuildPhase section */
+	131F1030391D5D14A0A79652 /* Resources */ = {
+		isa = PBXResourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+/* End PBXResourcesBuildPhase section */
 
-        /* Begin PBXSourcesBuildPhase section */
-        46A6F80F5F125A5C8D0B42D0 /* Sources */ = {
-            isa = PBXSourcesBuildPhase;
-            buildActionMask = 2147483647;
-            files = (
-    			89F0103BADAA551CA91639FA /* ZeroRunnerApp.swift in Sources */,
-			F19E3934FD04525D82D9E9A0 /* DesignSystem/Theme.swift in Sources */,
-			DFE41DE2546C522D9DB3359A /* Models/Models.swift in Sources */,
-			DB978D2DE6855D2089C3B101 /* Models/AnyCodable.swift in Sources */,
-			5D1521C29FD958A393EFE16C /* Services/ApiClient.swift in Sources */,
-			39E0139C6D2750BFA238F42E /* Services/CarStore.swift in Sources */,
-			585F6F598D1B5605ADDABDFE /* Views/RootView.swift in Sources */,
-			DC7FA0450BE453BA8A54C204 /* Views/LoginView.swift in Sources */,
-			BA0B012434545B6BB6E8518B /* Views/HomeView.swift in Sources */,
-			3AE14D7F765B53838C3F2284 /* Views/ControlView.swift in Sources */,
-			CA92E84570D45A58B2771333 /* Views/LocationView.swift in Sources */,
-			C206FA74468954D2A044DE90 /* Views/TripsView.swift in Sources */,
-			5556C73A2C33559EA5BD87D3 /* Views/ProfileView.swift in Sources */,
-            );
-            runOnlyForDeploymentPostprocessing = 0;
-        };
-        /* End PBXSourcesBuildPhase section */
+/* Begin PBXSourcesBuildPhase section */
+	A8866DE06CCA5946B413B184 /* Sources */ = {
+		isa = PBXSourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			B6D6FC3A8BFF59EF9BD58C25 /* ZeroRunnerApp.swift in Sources */,
+			B1D549C056AC5978BCED5B23 /* DesignSystem/Theme.swift in Sources */,
+			67D61271C9A4594C9BB13275 /* Models/Models.swift in Sources */,
+			1BEAAFD3EBCC58B39F7602A1 /* Models/AnyCodable.swift in Sources */,
+			A76D42B4B7A553E79B250F39 /* Services/ApiClient.swift in Sources */,
+			A884F95148B656D6A700A5E3 /* Services/CarStore.swift in Sources */,
+			FD44AE77946B5EC4BBF28B58 /* Views/RootView.swift in Sources */,
+			D8D3574BDD9357FAAED68F6D /* Views/LoginView.swift in Sources */,
+			179F4CB2FAC45A9384804400 /* Views/HomeView.swift in Sources */,
+			A85637485070536F9168CDD8 /* Views/ControlView.swift in Sources */,
+			069933A00B06586BACC600C6 /* Views/LocationView.swift in Sources */,
+			735F008425CB5BE88CD8C1C3 /* Views/TripsView.swift in Sources */,
+			E39FBE01939A5D4DB194621F /* Views/ProfileView.swift in Sources */,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+/* End PBXSourcesBuildPhase section */
 
-        /* Begin XCBuildConfiguration section */
-        70C8455ECC1859BFB667B62A /* Debug */ = {
-            isa = XCBuildConfiguration;
-            buildSettings = {
-                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-                CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 1;
-                INFOPLIST_FILE = ZeroRunner/Info.plist;
-                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-                LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-                MARKETING_VERSION = 1.0.0;
-                PRODUCT_BUNDLE_IDENTIFIER = com.zerorun.app;
-                PRODUCT_NAME = "$(TARGET_NAME)";
-                SWIFT_EMIT_LOC_STRINGS = YES;
-                SWIFT_VERSION = 5.0;
-                TARGETED_DEVICE_FAMILY = "1,2";
-                ZRServerURL = "http://192.168.1.10:8787";
-            };
-            name = Debug;
-        };
-        C31D6F050C5758BAB20E954D /* Release */ = {
-            isa = XCBuildConfiguration;
-            buildSettings = {
-                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-                CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 1;
-                INFOPLIST_FILE = ZeroRunner/Info.plist;
-                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-                LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-                MARKETING_VERSION = 1.0.0;
-                PRODUCT_BUNDLE_IDENTIFIER = com.zerorun.app;
-                PRODUCT_NAME = "$(TARGET_NAME)";
-                SWIFT_EMIT_LOC_STRINGS = YES;
-                SWIFT_VERSION = 5.0;
-                TARGETED_DEVICE_FAMILY = "1,2";
-                ZRServerURL = "http://192.168.1.10:8787";
-            };
-            name = Release;
-        };
-        AB78A5C678675A2A8ADFEE72 /* Debug */ = {
-            isa = XCBuildConfiguration;
-            buildSettings = {
-                ALWAYS_SEARCH_USER_PATHS = NO;
-                CLANG_ENABLE_MODULES = YES;
-                CLANG_ENABLE_OBJC_ARC = YES;
-                COPY_PHASE_STRIP = NO;
-                DEBUG_INFORMATION_FORMAT = dwarf;
-                ENABLE_STRICT_OBJC_MSGSEND = YES;
-                ENABLE_TESTABILITY = YES;
-                ENABLE_USER_SCRIPT_SANDBOXING = YES;
-                GCC_C_LANGUAGE_STANDARD = gnu17;
-                GCC_DYNAMIC_NO_PIC = NO;
-                GCC_OPTIMIZATION_LEVEL = 0;
-                GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
-                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-                MTLL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-                ONLY_ACTIVE_ARCH = YES;
-                SDKROOT = iphoneos;
-                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
-                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-            };
-            name = Debug;
-        };
-        B09C04D112F95E36BBDAF9B9 /* Release */ = {
-            isa = XCBuildConfiguration;
-            buildSettings = {
-                ALWAYS_SEARCH_USER_PATHS = NO;
-                CLANG_ENABLE_MODULES = YES;
-                CLANG_ENABLE_OBJC_ARC = YES;
-                COPY_PHASE_STRIP = NO;
-                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-                ENABLE_NS_ASSERTIONS = NO;
-                ENABLE_STRICT_OBJC_MSGSEND = YES;
-                GCC_C_LANGUAGE_STANDARD = gnu17;
-                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-                MTLL_ENABLE_DEBUG_INFO = NO;
-                SDKROOT = iphoneos;
-                SWIFT_COMPILATION_MODE = wholemodule;
-                SWIFT_OPTIMIZATION_LEVEL = "-O";
-                VALIDATE_PRODUCT = YES;
-            };
-            name = Release;
-        };
-        /* End XCBuildConfiguration section */
+/* Begin XCBuildConfiguration section */
+	B88D4A0D88665E98A2E82099 /* Debug */ = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			INFOPLIST_FILE = ZeroRunner/Info.plist;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.zerorun.app;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			ZRServerURL = "http://192.168.1.10:8787";
+		};
+		name = Debug;
+	};
+	99F26F7F93EC5FAC8E517003 /* Release */ = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			INFOPLIST_FILE = ZeroRunner/Info.plist;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.zerorun.app;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			ZRServerURL = "http://192.168.1.10:8787";
+		};
+		name = Release;
+	};
+	12C48ECA3CD25DCCA9C9BB05 /* Debug */ = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO;
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			COPY_PHASE_STRIP = NO;
+			DEBUG_INFORMATION_FORMAT = dwarf;
+			ENABLE_STRICT_OBJC_MSGSEND = YES;
+			ENABLE_TESTABILITY = YES;
+			GCC_C_LANGUAGE_STANDARD = gnu17;
+			GCC_OPTIMIZATION_LEVEL = 0;
+			GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
+			IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+			ONLY_ACTIVE_ARCH = YES;
+			SDKROOT = iphoneos;
+			SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+			SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+		};
+		name = Debug;
+	};
+	D15AB516AC7C5CDD9BC4C306 /* Release */ = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO;
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			COPY_PHASE_STRIP = NO;
+			DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			ENABLE_NS_ASSERTIONS = NO;
+			ENABLE_STRICT_OBJC_MSGSEND = YES;
+			GCC_C_LANGUAGE_STANDARD = gnu17;
+			IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+			SDKROOT = iphoneos;
+			SWIFT_COMPILATION_MODE = wholemodule;
+			SWIFT_OPTIMIZATION_LEVEL = "-O";
+			VALIDATE_PRODUCT = YES;
+		};
+		name = Release;
+	};
+/* End XCBuildConfiguration section */
 
-        /* Begin XCConfigurationList section */
-        CF9661A3E1E05BE099E28915 /* Build configuration list for PBXNativeTarget "ZeroRunner" */ = {
-            isa = XCConfigurationList;
-            buildConfigurations = (
-                70C8455ECC1859BFB667B62A /* Debug */,
-                C31D6F050C5758BAB20E954D /* Release */,
-            );
-            defaultConfigurationIsVisible = 0;
-            defaultConfigurationName = Release;
-        };
-        902FDE30A6F75872A24FF7AD /* Build configuration list for PBXProject "ZeroRunner" */ = {
-            isa = XCConfigurationList;
-            buildConfigurations = (
-                AB78A5C678675A2A8ADFEE72 /* Debug */,
-                B09C04D112F95E36BBDAF9B9 /* Release */,
-            );
-            defaultConfigurationIsVisible = 0;
-            defaultConfigurationName = Release;
-        };
-        /* End XCConfigurationList section */
-        };
-        rootObject = F06EE4709F17566FACBEE938 /* Project object */;
-    }
+/* Begin XCConfigurationList section */
+	92C0B52DB14A5A4F992FD21B /* Build configuration list for PBXNativeTarget "ZeroRunner" */ = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			B88D4A0D88665E98A2E82099 /* Debug */,
+			99F26F7F93EC5FAC8E517003 /* Release */,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = Release;
+	};
+	50A8E5E144B958B19968466E /* Build configuration list for PBXProject "ZeroRunner" */ = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			12C48ECA3CD25DCCA9C9BB05 /* Debug */,
+			D15AB516AC7C5CDD9BC4C306 /* Release */,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = Release;
+	};
+/* End XCConfigurationList section */
+	};
+	rootObject = D4CA3ABB75C65295BF9834C6 /* Project object */;
+}

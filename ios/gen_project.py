@@ -1,37 +1,45 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成 ZeroRunner.xcodeproj/project.pbxproj。
-手写 pbxproj 易错, 用脚本按固定 UUID 生成, 保证结构合法、Xcode 可直接打开。
-产物: ZeroRunner.xcodeproj (iOS app, SwiftUI, iOS 16+, 无需签名即可用模拟器运行;
-要装真机/出 ipa 再配签名)。
+"""生成 ZeroRunner.xcodeproj (project.pbxproj + shared scheme)。
+
+结构要点(上一版崩溃根因):
+  1) PBXSourcesBuildPhase.files 必须引用 PBXBuildFile 的 UUID, 不是 PBXFileReference
+  2) PBXProject 与 Products PBXGroup 必须用不同 UUID (上一版都用 ROOT 导致冲突)
+  3) group children 里不能引用未定义的 PBXFileReference (上一版 INFO_PLIST 悬空)
+  4) scheme 的 BlueprintIdentifier 必须与 PBXNativeTarget UUID 完全一致
+所有 UUID 用 uuid5 固定, 可重复生成。
 """
-import os, uuid, textwrap
+import os
+import uuid
 
 PROJ = "ZeroRunner.xcodeproj"
-GROUP = "ZeroRunner"
+SCHEME_DIR = os.path.join(PROJ, "xcshareddata", "xcschemes")
 BUNDLE_ID = "com.zerorun.app"
 DEPLOY = "16.0"
+SERVER_URL = "http://192.168.1.10:8787"
 
-# 固定 UUID, 保证可重复生成
+
 def U(seed):
-    return uuid.uuid5(uuid.NAMESPACE_DNS, seed).hex[:24].upper()
+    return uuid.uuid5(uuid.NAMESPACE_DNS, "zerorun." + seed).hex[:24].upper()
 
-ROOT = U("root")
-MAIN_GRP = U("main_grp")
-PRODUCT = U("product")
-APP_TGT = U("app_target")
-SOURCES_PHASE = U("sources")
-FRAMEWORKS_PHASE = U("frameworks")
-RESOURCES_PHASE = U("resources")
-CONFIG_LIST = U("config_list")
-DBG_CFG = U("cfg_dbg")
-REL_CFG = U("cfg_rel")
-PROJ_CFG_LIST = U("proj_cfg_list")
-PROJ_DBG = U("proj_dbg")
-PROJ_REL = U("proj_rel")
-INFO_PLIST = U("info_plist")
 
-# 源文件清单 (相对 GROUP 目录)
+# ---- 唯一 UUID ----
+ROOT = U("project_object")          # PBXProject
+MAIN_GROUP = U("main_group")        # PBXGroup (main)
+PRODUCTS_GROUP = U("products_group")  # PBXGroup (products)
+PRODUCT_REF = U("product_ref")      # PBXFileReference (app)
+APP_TARGET = U("app_target")        # PBXNativeTarget
+SOURCES_PHASE = U("sources_phase")  # PBXSourcesBuildPhase
+FRAMEWORKS_PHASE = U("frameworks_phase")
+RESOURCES_PHASE = U("resources_phase")
+TARGET_CFG_LIST = U("target_cfg_list")
+PROJ_CFG_LIST = U("project_cfg_list")
+TARGET_DBG = U("target_dbg")
+TARGET_REL = U("target_rel")
+PROJ_DBG = U("project_dbg")
+PROJ_REL = U("project_rel")
+
+# ---- 源文件清单 (相对 ZeroRunner/ 目录) ----
 FILES = [
     "ZeroRunnerApp.swift",
     "DesignSystem/Theme.swift",
@@ -48,262 +56,330 @@ FILES = [
     "Views/ProfileView.swift",
 ]
 
-def build():
-    file_refs = {}      # name -> ref uuid
-    build_files = []    # PBXBuildFile entries
+
+def build_pbxproj():
+    build_file_lines = []
     file_ref_lines = []
-    group_children = []
-    for i, f in enumerate(FILES):
-        ref = U("file_" + f)
-        bf = U("bf_" + f)
-        file_refs[f] = ref
-        group_children.append(ref)
-        build_files.append(f"\t\t{bf} /* {f} in Sources */ = {{isa = PBXBuildFile; fileRef = {ref} /* {f} */; }};")
-        file_ref_lines.append(f"\t\t{ref} /* {f} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = \"{f}\"; sourceTree = \"<group>\"; }};")
+    sources_files = []       # 引用 PBXBuildFile UUID
+    group_children = []      # 引用 PBXFileReference UUID
 
-    src_build = "\n".join(f"\t\t\t{file_refs[f]} /* {f} in Sources */," for f in FILES)
+    for f in FILES:
+        ref = U("fileref_" + f)
+        bf = U("buildfile_" + f)
+        file_ref_lines.append(
+            f'\t\t{ref} /* {f} */ = {{isa = PBXFileReference; '
+            f'lastKnownFileType = sourcecode.swift; path = "{f}"; sourceTree = "<group>"; }};'
+        )
+        build_file_lines.append(
+            f'\t\t{bf} /* {f} in Sources */ = {{isa = PBXBuildFile; '
+            f'fileRef = {ref} /* {f} */; }};'
+        )
+        sources_files.append(f'\t\t\t{bf} /* {f} in Sources */,')
+        group_children.append(f'\t\t\t{ref} /* {f} */,')
 
-    pbx = textwrap.dedent(f"""\
-    // !$*UTF8*$!
-    {{
-        archiveVersion = 1;
-        classes = {{}};
-        objectVersion = 56;
-        objects = {{
+    L = []
+    A = L.append
+    A("// !$*UTF8*$!")
+    A("{")
+    A("\tarchiveVersion = 1;")
+    A("\tclasses = {")
+    A("\t};")
+    A("\tobjectVersion = 56;")
+    A("\tobjects = {")
+    A("")
+    A("/* Begin PBXBuildFile section */")
+    L.extend(build_file_lines)
+    A("/* End PBXBuildFile section */")
+    A("")
+    A("/* Begin PBXFileReference section */")
+    A(f'\t{PRODUCT_REF} /* ZeroRunner.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZeroRunner.app; sourceTree = BUILT_PRODUCTS_DIR; }};')
+    L.extend(file_ref_lines)
+    A("/* End PBXFileReference section */")
+    A("")
+    A("/* Begin PBXFrameworksBuildPhase section */")
+    A(f"\t{FRAMEWORKS_PHASE} /* Frameworks */ = {{")
+    A("\t\tisa = PBXFrameworksBuildPhase;")
+    A("\t\tbuildActionMask = 2147483647;")
+    A("\t\tfiles = (")
+    A("\t\t);")
+    A("\t\trunOnlyForDeploymentPostprocessing = 0;")
+    A("\t};")
+    A("/* End PBXFrameworksBuildPhase section */")
+    A("")
+    A("/* Begin PBXGroup section */")
+    A(f"\t{MAIN_GROUP} = {{")
+    A("\t\tisa = PBXGroup;")
+    A("\t\tchildren = (")
+    L.extend(group_children)
+    A(f'\t\t\t{PRODUCTS_GROUP} /* Products */,')
+    A("\t\t);")
+    A('\t\tsourceTree = "<group>";')
+    A("\t};")
+    A(f'\t{PRODUCTS_GROUP} /* Products */ = {{')
+    A("\t\tisa = PBXGroup;")
+    A("\t\tchildren = (")
+    A(f'\t\t\t{PRODUCT_REF} /* ZeroRunner.app */,')
+    A("\t\t);")
+    A("\t\tname = Products;")
+    A('\t\tsourceTree = "<group>";')
+    A("\t};")
+    A("/* End PBXGroup section */")
+    A("")
+    A("/* Begin PBXNativeTarget section */")
+    A(f"\t{APP_TARGET} /* ZeroRunner */ = {{")
+    A("\t\tisa = PBXNativeTarget;")
+    A(f"\t\tbuildConfigurationList = {TARGET_CFG_LIST} /* Build configuration list for PBXNativeTarget \"ZeroRunner\" */;")
+    A("\t\tbuildPhases = (")
+    A(f"\t\t\t{SOURCES_PHASE} /* Sources */,")
+    A(f"\t\t\t{FRAMEWORKS_PHASE} /* Frameworks */,")
+    A(f"\t\t\t{RESOURCES_PHASE} /* Resources */,")
+    A("\t\t);")
+    A("\t\tbuildRules = (")
+    A("\t\t);")
+    A("\t\tdependencies = (")
+    A("\t\t);")
+    A("\t\tname = ZeroRunner;")
+    A("\t\tproductName = ZeroRunner;")
+    A(f"\t\tproductReference = {PRODUCT_REF} /* ZeroRunner.app */;")
+    A('\t\tproductType = "com.apple.product-type.application";')
+    A("\t};")
+    A("/* End PBXNativeTarget section */")
+    A("")
+    A("/* Begin PBXProject section */")
+    A(f"\t{ROOT} /* Project object */ = {{")
+    A("\t\tisa = PBXProject;")
+    A("\t\tattributes = {")
+    A("\t\t\tBuildIndependentTargetsInParallel = 1;")
+    A("\t\t\tLastSwiftUpdateCheck = 1500;")
+    A("\t\t\tLastUpgradeCheck = 1500;")
+    A("\t\t\tTargetAttributes = {")
+    A(f"\t\t\t\t{APP_TARGET} = {{")
+    A("\t\t\t\t\tCreatedOnToolsVersion = 15.0;")
+    A("\t\t\t\t};")
+    A("\t\t\t};")
+    A("\t\t};")
+    A(f'\t\tbuildConfigurationList = {PROJ_CFG_LIST} /* Build configuration list for PBXProject "ZeroRunner" */;')
+    A('\t\tcompatibilityVersion = "Xcode 14.0";')
+    A("\t\tdevelopmentRegion = en;")
+    A("\t\thasScannedForEncodings = 0;")
+    A("\t\tknownRegions = (")
+    A("\t\t\ten,")
+    A("\t\t\tBase,")
+    A("\t\t);")
+    A(f"\t\tmainGroup = {MAIN_GROUP};")
+    A(f"\t\tproductRefGroup = {PRODUCTS_GROUP} /* Products */;")
+    A('\t\tprojectDirPath = "";')
+    A('\t\tprojectRoot = "";')
+    A("\t\ttargets = (")
+    A(f"\t\t\t{APP_TARGET} /* ZeroRunner */,")
+    A("\t\t);")
+    A("\t};")
+    A("/* End PBXProject section */")
+    A("")
+    A("/* Begin PBXResourcesBuildPhase section */")
+    A(f"\t{RESOURCES_PHASE} /* Resources */ = {{")
+    A("\t\tisa = PBXResourcesBuildPhase;")
+    A("\t\tbuildActionMask = 2147483647;")
+    A("\t\tfiles = (")
+    A("\t\t);")
+    A("\t\trunOnlyForDeploymentPostprocessing = 0;")
+    A("\t};")
+    A("/* End PBXResourcesBuildPhase section */")
+    A("")
+    A("/* Begin PBXSourcesBuildPhase section */")
+    A(f"\t{SOURCES_PHASE} /* Sources */ = {{")
+    A("\t\tisa = PBXSourcesBuildPhase;")
+    A("\t\tbuildActionMask = 2147483647;")
+    A("\t\tfiles = (")
+    L.extend(sources_files)
+    A("\t\t);")
+    A("\t\trunOnlyForDeploymentPostprocessing = 0;")
+    A("\t};")
+    A("/* End PBXSourcesBuildPhase section */")
+    A("")
+    A("/* Begin XCBuildConfiguration section */")
 
-        /* Begin PBXBuildFile section */
-    {chr(10).join(build_files)}
-        /* End PBXBuildFile section */
+    def target_cfg(name, cfg_uuid):
+        A(f"\t{cfg_uuid} /* {name} */ = {{")
+        A("\t\tisa = XCBuildConfiguration;")
+        A("\t\tbuildSettings = {")
+        A("\t\t\tCODE_SIGN_STYLE = Automatic;")
+        A("\t\t\tCURRENT_PROJECT_VERSION = 1;")
+        A("\t\t\tINFOPLIST_FILE = ZeroRunner/Info.plist;")
+        A("\t\t\tLD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks\";")
+        A("\t\t\tMARKETING_VERSION = 1.0.0;")
+        A(f"\t\t\tPRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};")
+        A('\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";')
+        A("\t\t\tSWIFT_EMIT_LOC_STRINGS = YES;")
+        A("\t\t\tSWIFT_VERSION = 5.0;")
+        A('\t\t\tTARGETED_DEVICE_FAMILY = "1,2";')
+        A(f'\t\t\tZRServerURL = "{SERVER_URL}";')
+        A("\t\t};")
+        A(f"\t\tname = {name};")
+        A("\t};")
 
-        /* Begin PBXFileReference section */
-        {PRODUCT} /* ZeroRunner.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZeroRunner.app; sourceTree = BUILT_PRODUCTS_DIR; }};
-    {chr(10).join(file_ref_lines)}
-        /* End PBXFileReference section */
+    target_cfg("Debug", TARGET_DBG)
+    target_cfg("Release", TARGET_REL)
 
-        /* Begin PBXFrameworksBuildPhase section */
-        {FRAMEWORKS_PHASE} /* Frameworks */ = {{
-            isa = PBXFrameworksBuildPhase;
-            buildActionMask = 2147483647;
-            files = ();
-            runOnlyForDeploymentPostprocessing = 0;
-        }};
-        /* End PBXFrameworksBuildPhase section */
+    A(f"\t{PROJ_DBG} /* Debug */ = {{")
+    A("\t\tisa = XCBuildConfiguration;")
+    A("\t\tbuildSettings = {")
+    A("\t\t\tALWAYS_SEARCH_USER_PATHS = NO;")
+    A("\t\t\tCLANG_ENABLE_MODULES = YES;")
+    A("\t\t\tCLANG_ENABLE_OBJC_ARC = YES;")
+    A("\t\t\tCOPY_PHASE_STRIP = NO;")
+    A("\t\t\tDEBUG_INFORMATION_FORMAT = dwarf;")
+    A("\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;")
+    A("\t\t\tENABLE_TESTABILITY = YES;")
+    A("\t\t\tGCC_C_LANGUAGE_STANDARD = gnu17;")
+    A("\t\t\tGCC_OPTIMIZATION_LEVEL = 0;")
+    A("\t\t\tGCC_PREPROCESSOR_DEFINITIONS = \"DEBUG=1\";")
+    A(f"\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY};")
+    A("\t\t\tONLY_ACTIVE_ARCH = YES;")
+    A("\t\t\tSDKROOT = iphoneos;")
+    A('\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";')
+    A('\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";')
+    A("\t\t};")
+    A("\t\tname = Debug;")
+    A("\t};")
 
-        /* Begin PBXGroup section */
-        {MAIN_GRP} = {{
-            isa = PBXGroup;
-            children = (
-                {INFO_PLIST} /* Info.plist */,
-    {chr(10).join('\t\t\t' + c + ' /* file */,' for c in group_children)}
-                {PRODUCT} /* Products */,
-            );
-            sourceTree = "<group>";
-        }};
-        {ROOT} /* Products */ = {{
-            isa = PBXGroup;
-            children = (
-                {PRODUCT} /* ZeroRunner.app */,
-            );
-            name = Products;
-            sourceTree = "<group>";
-        }};
-        /* End PBXGroup section */
+    A(f"\t{PROJ_REL} /* Release */ = {{")
+    A("\t\tisa = XCBuildConfiguration;")
+    A("\t\tbuildSettings = {")
+    A("\t\t\tALWAYS_SEARCH_USER_PATHS = NO;")
+    A("\t\t\tCLANG_ENABLE_MODULES = YES;")
+    A("\t\t\tCLANG_ENABLE_OBJC_ARC = YES;")
+    A("\t\t\tCOPY_PHASE_STRIP = NO;")
+    A('\t\t\tDEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";')
+    A("\t\t\tENABLE_NS_ASSERTIONS = NO;")
+    A("\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;")
+    A("\t\t\tGCC_C_LANGUAGE_STANDARD = gnu17;")
+    A(f"\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY};")
+    A("\t\t\tSDKROOT = iphoneos;")
+    A("\t\t\tSWIFT_COMPILATION_MODE = wholemodule;")
+    A('\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-O";')
+    A("\t\t\tVALIDATE_PRODUCT = YES;")
+    A("\t\t};")
+    A("\t\tname = Release;")
+    A("\t};")
+    A("/* End XCBuildConfiguration section */")
+    A("")
+    A("/* Begin XCConfigurationList section */")
+    A(f'\t{TARGET_CFG_LIST} /* Build configuration list for PBXNativeTarget "ZeroRunner" */ = {{')
+    A("\t\tisa = XCConfigurationList;")
+    A("\t\tbuildConfigurations = (")
+    A(f"\t\t\t{TARGET_DBG} /* Debug */,")
+    A(f"\t\t\t{TARGET_REL} /* Release */,")
+    A("\t\t);")
+    A("\t\tdefaultConfigurationIsVisible = 0;")
+    A("\t\tdefaultConfigurationName = Release;")
+    A("\t};")
+    A(f'\t{PROJ_CFG_LIST} /* Build configuration list for PBXProject "ZeroRunner" */ = {{')
+    A("\t\tisa = XCConfigurationList;")
+    A("\t\tbuildConfigurations = (")
+    A(f"\t\t\t{PROJ_DBG} /* Debug */,")
+    A(f"\t\t\t{PROJ_REL} /* Release */,")
+    A("\t\t);")
+    A("\t\tdefaultConfigurationIsVisible = 0;")
+    A("\t\tdefaultConfigurationName = Release;")
+    A("\t};")
+    A("/* End XCConfigurationList section */")
+    A("\t};")
+    A(f"\trootObject = {ROOT} /* Project object */;")
+    A("}")
+    return "\n".join(L) + "\n"
 
-        /* Begin PBXNativeTarget section */
-        {APP_TGT} /* ZeroRunner */ = {{
-            isa = PBXNativeTarget;
-            buildConfigurationList = {CONFIG_LIST} /* Build configuration list for PBXNativeTarget "ZeroRunner" */;
-            buildPhases = (
-                {SOURCES_PHASE} /* Sources */,
-                {FRAMEWORKS_PHASE} /* Frameworks */,
-                {RESOURCES_PHASE} /* Resources */,
-            );
-            buildRules = ();
-            dependencies = ();
-            name = ZeroRunner;
-            productName = ZeroRunner;
-            productReference = {PRODUCT} /* ZeroRunner.app */;
-            productType = "com.apple.product-type.application";
-        }};
-        /* End PBXNativeTarget section */
 
-        /* Begin PBXProject section */
-        {ROOT} /* Project object */ = {{
-            isa = PBXProject;
-            attributes = {{
-                BuildIndependentTargetsInParallel = 1;
-                LastSwiftUpdateCheck = 1500;
-                LastUpgradeCheck = 1500;
-                TargetAttributes = {{
-                    {APP_TGT} = {{
-                        CreatedOnToolsVersion = 15.0;
-                    }};
-                }};
-            }};
-            buildConfigurationList = {PROJ_CFG_LIST} /* Build configuration list for PBXProject "ZeroRunner" */;
-            compatibilityVersion = "Xcode 14.0";
-            developmentRegion = en;
-            hasScannedForEncodings = 0;
-            knownRegions = ( en, Base, );
-            mainGroup = {MAIN_GRP};
-            productRefGroup = {ROOT} /* Products */;
-            projectDirPath = "";
-            projectRoot = "";
-            targets = (
-                {APP_TGT} /* ZeroRunner */,
-            );
-        }};
-        /* End PBXProject section */
+def build_scheme():
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<Scheme
+   LastUpgradeVersion = "1500"
+   version = "1.3">
+   <BuildAction
+      parallelizeBuildables = "YES"
+      buildImplicitDependencies = "YES">
+      <BuildActionEntries>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "{APP_TARGET}"
+               BuildableName = "ZeroRunner.app"
+               BlueprintName = "ZeroRunner"
+               ReferencedContainer = "container:ZeroRunner.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      shouldUseLaunchSchemeArgsEnv = "YES">
+   </TestAction>
+   <LaunchAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      launchStyle = "0"
+      useCustomWorkingDirectory = "NO"
+      ignoresPersistentStateOnLaunch = "NO"
+      debugDocumentVersioning = "YES"
+      allowLocationSimulation = "YES">
+   </LaunchAction>
+   <ProfileAction
+      buildConfiguration = "Release"
+      shouldUseLaunchSchemeArgsEnv = "NO"
+      savedToolIdentifier = ""
+      useCustomWorkingDirectory = "NO">
+      <BuildableReference
+         BuildableIdentifier = "primary"
+         BlueprintIdentifier = "{APP_TARGET}"
+         BuildableName = "ZeroRunner.app"
+         BlueprintName = "ZeroRunner"
+         ReferencedContainer = "container:ZeroRunner.xcodeproj">
+      </BuildableReference>
+   </ProfileAction>
+   <AnalyzeAction
+      buildConfiguration = "Debug"
+      shouldUseLaunchSchemeArgsEnv = "YES">
+   </AnalyzeAction>
+   <ArchiveAction
+      buildConfiguration = "Release"
+      revealArchiveInOrganizer = "YES">
+   </ArchiveAction>
+</Scheme>
+'''
 
-        /* Begin PBXResourcesBuildPhase section */
-        {RESOURCES_PHASE} /* Resources */ = {{
-            isa = PBXResourcesBuildPhase;
-            buildActionMask = 2147483647;
-            files = ();
-            runOnlyForDeploymentPostprocessing = 0;
-        }};
-        /* End PBXResourcesBuildPhase section */
 
-        /* Begin PBXSourcesBuildPhase section */
-        {SOURCES_PHASE} /* Sources */ = {{
-            isa = PBXSourcesBuildPhase;
-            buildActionMask = 2147483647;
-            files = (
-    {src_build}
-            );
-            runOnlyForDeploymentPostprocessing = 0;
-        }};
-        /* End PBXSourcesBuildPhase section */
+def verify():
+    """自检: 所有 files = (...) 里引用的 build file UUID 都有定义, 无悬空引用。"""
+    pbx = build_pbxproj()
+    import re
+    # 定义行: UUID 在同一行后跟着 "= {" (对象定义)
+    defined = set(re.findall(r"([0-9A-F]{24})[^\n]*?= \{", pbx))
+    # 所有出现的 UUID
+    all_ids = set(re.findall(r"\b[0-9A-F]{24}\b", pbx))
+    missing = all_ids - defined
+    assert not missing, f"悬空引用: {missing}"
+    print(f"✓ pbxproj 自检通过: {len(defined)} 个对象定义, 无悬空引用")
 
-        /* Begin XCBuildConfiguration section */
-        {DBG_CFG} /* Debug */ = {{
-            isa = XCBuildConfiguration;
-            buildSettings = {{
-                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-                CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 1;
-                INFOPLIST_FILE = ZeroRunner/Info.plist;
-                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-                LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-                MARKETING_VERSION = 1.0.0;
-                PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};
-                PRODUCT_NAME = "$(TARGET_NAME)";
-                SWIFT_EMIT_LOC_STRINGS = YES;
-                SWIFT_VERSION = 5.0;
-                TARGETED_DEVICE_FAMILY = "1,2";
-                ZRServerURL = "http://192.168.1.10:8787";
-            }};
-            name = Debug;
-        }};
-        {REL_CFG} /* Release */ = {{
-            isa = XCBuildConfiguration;
-            buildSettings = {{
-                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-                CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 1;
-                INFOPLIST_FILE = ZeroRunner/Info.plist;
-                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-                LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-                MARKETING_VERSION = 1.0.0;
-                PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};
-                PRODUCT_NAME = "$(TARGET_NAME)";
-                SWIFT_EMIT_LOC_STRINGS = YES;
-                SWIFT_VERSION = 5.0;
-                TARGETED_DEVICE_FAMILY = "1,2";
-                ZRServerURL = "http://192.168.1.10:8787";
-            }};
-            name = Release;
-        }};
-        {PROJ_DBG} /* Debug */ = {{
-            isa = XCBuildConfiguration;
-            buildSettings = {{
-                ALWAYS_SEARCH_USER_PATHS = NO;
-                CLANG_ENABLE_MODULES = YES;
-                CLANG_ENABLE_OBJC_ARC = YES;
-                COPY_PHASE_STRIP = NO;
-                DEBUG_INFORMATION_FORMAT = dwarf;
-                ENABLE_STRICT_OBJC_MSGSEND = YES;
-                ENABLE_TESTABILITY = YES;
-                ENABLE_USER_SCRIPT_SANDBOXING = YES;
-                GCC_C_LANGUAGE_STANDARD = gnu17;
-                GCC_DYNAMIC_NO_PIC = NO;
-                GCC_OPTIMIZATION_LEVEL = 0;
-                GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
-                IPHONEOS_DEPLOYMENT_TARGET = {DEPLOY};
-                MTLL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-                ONLY_ACTIVE_ARCH = YES;
-                SDKROOT = iphoneos;
-                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
-                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-            }};
-            name = Debug;
-        }};
-        {PROJ_REL} /* Release */ = {{
-            isa = XCBuildConfiguration;
-            buildSettings = {{
-                ALWAYS_SEARCH_USER_PATHS = NO;
-                CLANG_ENABLE_MODULES = YES;
-                CLANG_ENABLE_OBJC_ARC = YES;
-                COPY_PHASE_STRIP = NO;
-                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-                ENABLE_NS_ASSERTIONS = NO;
-                ENABLE_STRICT_OBJC_MSGSEND = YES;
-                GCC_C_LANGUAGE_STANDARD = gnu17;
-                IPHONEOS_DEPLOYMENT_TARGET = {DEPLOY};
-                MTLL_ENABLE_DEBUG_INFO = NO;
-                SDKROOT = iphoneos;
-                SWIFT_COMPILATION_MODE = wholemodule;
-                SWIFT_OPTIMIZATION_LEVEL = "-O";
-                VALIDATE_PRODUCT = YES;
-            }};
-            name = Release;
-        }};
-        /* End XCBuildConfiguration section */
-
-        /* Begin XCConfigurationList section */
-        {CONFIG_LIST} /* Build configuration list for PBXNativeTarget "ZeroRunner" */ = {{
-            isa = XCConfigurationList;
-            buildConfigurations = (
-                {DBG_CFG} /* Debug */,
-                {REL_CFG} /* Release */,
-            );
-            defaultConfigurationIsVisible = 0;
-            defaultConfigurationName = Release;
-        }};
-        {PROJ_CFG_LIST} /* Build configuration list for PBXProject "ZeroRunner" */ = {{
-            isa = XCConfigurationList;
-            buildConfigurations = (
-                {PROJ_DBG} /* Debug */,
-                {PROJ_REL} /* Release */,
-            );
-            defaultConfigurationIsVisible = 0;
-            defaultConfigurationName = Release;
-        }};
-        /* End XCConfigurationList section */
-        }};
-        rootObject = {ROOT} /* Project object */;
-    }}
-    """)
-    return pbx
 
 def main():
     os.makedirs(PROJ, exist_ok=True)
-    with open(os.path.join(PROJ, "project.pbxproj"), "w", encoding="utf-8") as f:
-        f.write(build())
+    os.makedirs(SCHEME_DIR, exist_ok=True)
+    verify()
+    with open(os.path.join(PROJ, "project.pbxproj"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(build_pbxproj())
     print("✓ 生成", os.path.join(PROJ, "project.pbxproj"))
-    # 把 scheme 里的占位符替换成真实 target uuid
-    scheme_src = os.path.join(PROJ, "xcshareddata", "xcschemes", "ZeroRunner.xcscheme")
-    if os.path.exists(scheme_src):
-        txt = open(scheme_src, encoding="utf-8").read()
-        txt = txt.replace("APP_TGT_UUID", APP_TGT)
-        open(scheme_src, "w", encoding="utf-8").write(txt)
-        print("✓ 补全 scheme target uuid:", APP_TGT)
+    with open(os.path.join(SCHEME_DIR, "ZeroRunner.xcscheme"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(build_scheme())
+    print("✓ 生成 scheme, BlueprintIdentifier =", APP_TARGET)
+
 
 if __name__ == "__main__":
     main()
