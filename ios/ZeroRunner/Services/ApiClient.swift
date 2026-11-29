@@ -61,16 +61,26 @@ final class ApiClient: ObservableObject {
         if http.statusCode == 401 {
             throw APIError.unauthorized
         }
+        if http.statusCode == 429 {
+            // 风控/频率冷却: 后端已挡住, 直接展示可读提示(去掉 FastAPI 的 JSON 外壳)
+            let raw = String(data: data, encoding: .utf8) ?? "请求过于频繁"
+            throw APIError.cooldown(Self.friendlyMessage(raw))
+        }
         guard (200..<300).contains(http.statusCode) else {
             let msg = String(data: data, encoding: .utf8) ?? "HTTP \(http.statusCode)"
-            throw APIError.server(msg)
+            throw APIError.server(Self.friendlyMessage(msg))
         }
         return try JSONDecoder().decode(T.self, from: data)
     }
 
-    // MARK: - 健康检查 / 登录
+    // MARK: - 健康检查 / 登录 / 诊断
     func health() async throws -> HealthResp {
         try await request("api/health", as: HealthResp.self)
+    }
+
+    // 读取后端诊断状态: 上次发码的真实上游返回 + 风控冷却剩余秒数
+    func diag() async throws -> [String: AnyCodable] {
+        try await request("api/diag", as: [String: AnyCodable].self)
     }
 
     func sendCode(phone: String) async throws -> SimpleResp {
@@ -123,12 +133,26 @@ struct LoginResp: Codable {
 // MARK: - 错误
 enum APIError: LocalizedError {
     case unauthorized
+    case cooldown(String)
     case server(String)
 
     var errorDescription: String? {
         switch self {
         case .unauthorized: return "登录已失效, 请重新登录"
+        case .cooldown(let m): return m
         case .server(let m): return "服务异常: \(m)"
         }
+    }
+}
+
+// 后端 FastAPI 错误体形如 {"detail":"..."}; 抽出来给 UI 看, 避免显示一坨 JSON。
+extension APIError {
+    static func friendlyMessage(_ raw: String) -> String {
+        if let d = raw.data(using: .utf8),
+           let obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+           let detail = obj["detail"] as? String {
+            return detail
+        }
+        return raw
     }
 }
