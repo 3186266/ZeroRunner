@@ -84,7 +84,7 @@ struct MapViewRepresentable: UIViewRepresentable {
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView(frame: .zero)
         map.showsUserLocation = false
-        map.userInteractionEnabled = true
+        map.isUserInteractionEnabled = true
         return map
     }
 
