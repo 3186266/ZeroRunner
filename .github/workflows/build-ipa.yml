@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       team_id:
-        description: 'Apple Developer Team ID (10 chars, e.g. ABC123DEFG)'
-        required: true
+        description: 'Apple Developer Team ID (overrides repo variable)'
+        required: false
       bundle_id:
-        description: 'Bundle ID (default: com.zerorun.app)'
+        description: 'Bundle ID (overrides repo variable)'
         required: false
         default: 'com.zerorun.app'
   push:
@@ -17,6 +17,10 @@ jobs:
   build:
     runs-on: macos-14
     timeout-minutes: 45
+
+    env:
+      TEAM_ID: ${{ github.event.inputs.team_id || vars.TEAM_ID }}
+      BUNDLE_ID: ${{ github.event.inputs.bundle_id || vars.BUNDLE_ID || 'com.zerorun.app' }}
 
     steps:
       - name: Checkout
