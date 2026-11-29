@@ -19,7 +19,7 @@ extension Color {
 
     /// 语义色
     static let lrBlue = Color(red: 0.30, green: 0.66, blue: 1.0)
-    static let lrOrange = Color(red: 1.0, green: 0.62, blue 0.20)
+    static let lrOrange = Color(red: 1.0, green: 0.62, blue: 0.20)
     static let lrRed = Color(red: 1.0, green: 0.34, blue: 0.38)
 }
 
