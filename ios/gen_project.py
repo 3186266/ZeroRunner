@@ -66,9 +66,10 @@ def build_pbxproj():
     for f in FILES:
         ref = U("fileref_" + f)
         bf = U("buildfile_" + f)
+        # xcodeproj 位于 ios/ 目录, 而源码在 ios/ZeroRunner/, 故 path 需带 ZeroRunner/ 前缀
         file_ref_lines.append(
             f'\t\t{ref} /* {f} */ = {{isa = PBXFileReference; '
-            f'lastKnownFileType = sourcecode.swift; path = "{f}"; sourceTree = "<group>"; }};'
+            f'lastKnownFileType = sourcecode.swift; path = "ZeroRunner/{f}"; sourceTree = "<group>"; }};'
         )
         build_file_lines.append(
             f'\t\t{bf} /* {f} in Sources */ = {{isa = PBXBuildFile; '
