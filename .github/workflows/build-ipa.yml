@@ -53,9 +53,8 @@ jobs:
           rm -rf ./Payload ./out
           mkdir -p ./Payload ./out
           cp -R "$APP" ./Payload/
-          cd ./Payload
-          zip -qry ../out/ZeroRunner.ipa .
-          cd ..
+          # 从上级目录压缩, 保留 Payload/ 前缀 (TrollStore 要求标准结构)
+          zip -qry ./out/ZeroRunner.ipa ./Payload
           echo "=== IPA info ==="
           ls -lh ./out/ZeroRunner.ipa
           unzip -l ./out/ZeroRunner.ipa | head -15
