@@ -50,13 +50,22 @@ final class ApiClient: ObservableObject {
         var url = baseURL.appendingPathComponent(path)
         var req = URLRequest(url: url)
         req.httpMethod = method
+        req.timeoutInterval = 15
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let body { req.httpBody = try JSONSerialization.data(withJSONObject: body) }
 
-        let (data, resp) = try await URLSession.shared.data(for: req)
+        let data: Data
+        let resp: URLResponse
+        do {
+            (data, resp) = try await URLSession.shared.data(for: req)
+        } catch let e as URLError {
+            throw APIError.network(APIError.zhNetwork(e, baseURL: baseURL))
+        } catch {
+            throw APIError.network("网络请求失败：\(error)")
+        }
         guard let http = resp as? HTTPURLResponse else {
-            throw URLError(.badServerResponse)
+            throw APIError.server("服务器响应异常")
         }
         if http.statusCode == 401 {
             throw APIError.unauthorized
@@ -134,13 +143,15 @@ struct LoginResp: Codable {
 enum APIError: LocalizedError {
     case unauthorized
     case cooldown(String)
+    case network(String)
     case server(String)
 
     var errorDescription: String? {
         switch self {
-        case .unauthorized: return "登录已失效, 请重新登录"
+        case .unauthorized: return "登录已失效，请重新登录"
         case .cooldown(let m): return m
-        case .server(let m): return "服务异常: \(m)"
+        case .network(let m): return m
+        case .server(let m): return "服务异常：\(m)"
         }
     }
 }
@@ -155,4 +166,40 @@ extension APIError {
         }
         return raw
     }
+
+    // 把 iOS 系统 URLError 的英文文案全部换成中文, 并带上排查指引。
+    static func zhNetwork(_ e: URLError, baseURL: URL) -> String {
+        let host = baseURL.host ?? "服务器"
+        switch e.code {
+        case .timedOut:
+            return "连接服务器超时（15 秒）。请确认：①后端已启动；②「我的 → 服务器」地址正确；③手机和电脑在同一 WiFi。"
+        case .cannotConnectToHost:
+            return "连不上服务器 \(host)。请确认后端已启动、IP 和端口（8787）正确，电脑防火墙已放行。"
+        case .notConnectedToInternet:
+            return "手机没有网络，请检查 WiFi 或蜂窝数据。"
+        case .cannotFindHost:
+            return "找不到服务器 \(host)，请检查地址是否写错。"
+        case .networkConnectionLost:
+            return "网络连接中断，请重试。"
+        case .dnsLookupFailed:
+            return "域名解析失败，请检查服务器地址。"
+        case .secureConnectionFailed, .serverCertificateUntrusted:
+            return "服务器证书不受信任，请检查 HTTPS 配置或改用局域网 HTTP 地址。"
+        case .badServerResponse:
+            return "服务器返回的数据异常，请确认后端版本正确。"
+        case .httpTooManyRedirects:
+            return "服务器重定向次数过多，请检查地址。"
+        case .resourceUnavailable:
+            return "服务器资源不可用，请稍后重试。"
+        case .dataNotAllowed:
+            return "当前不允许使用移动数据，请开启 WiFi 或允许蜂窝数据。"
+        default:
+            return "网络请求失败（错误码 \(e.errorCode)）：\(e.errorDescription ?? "未知错误")"
+        }
+    }
+}
+
+// 所有 View / Store 统一用 zh 取中文文案, 杜绝英文 localizedDescription  leakage。
+extension Error {
+    var zh: String { (self as? APIError)?.errorDescription ?? localizedDescription }
 }
