@@ -20,6 +20,7 @@
 		069933A00B06586BACC600C6 /* Views/LocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 622057A2AF595769B43EDE77 /* Views/LocationView.swift */; };
 		735F008425CB5BE88CD8C1C3 /* Views/TripsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5CD2BB6A73E534CA927F1BC /* Views/TripsView.swift */; };
 		E39FBE01939A5D4DB194621F /* Views/ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590D70C1BC115823832F62C2 /* Views/ProfileView.swift */; };
+		CB99E62E31F7569BBC672583 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 57718ACDA6525E3E8F449622 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +38,7 @@
 		622057A2AF595769B43EDE77 /* Views/LocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZeroRunner/Views/LocationView.swift"; sourceTree = "<group>"; };
 		C5CD2BB6A73E534CA927F1BC /* Views/TripsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZeroRunner/Views/TripsView.swift"; sourceTree = "<group>"; };
 		590D70C1BC115823832F62C2 /* Views/ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZeroRunner/Views/ProfileView.swift"; sourceTree = "<group>"; };
+	57718ACDA6525E3E8F449622 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "ZeroRunner/Assets.xcassets"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -66,6 +68,7 @@
 			622057A2AF595769B43EDE77 /* Views/LocationView.swift */,
 			C5CD2BB6A73E534CA927F1BC /* Views/TripsView.swift */,
 			590D70C1BC115823832F62C2 /* Views/ProfileView.swift */,
+			57718ACDA6525E3E8F449622 /* Assets.xcassets */,
 			4BE188DA1CE754C89ACDFFBD /* Products */,
 		);
 		sourceTree = "<group>";
@@ -136,6 +139,7 @@
 		isa = PBXResourcesBuildPhase;
 		buildActionMask = 2147483647;
 		files = (
+			CB99E62E31F7569BBC672583 /* Assets.xcassets in Resources */,
 		);
 		runOnlyForDeploymentPostprocessing = 0;
 	};
