@@ -1,0 +1,127 @@
+import Foundation
+import Combine
+
+// MARK: - 统一 API 客户端
+// 与 Python 后端网关 (server.py) 通信。所有页面只跟 ApiClient 打交道,
+// 不直接拼 URL —— 换后端地址只改 baseURL 一处。
+@MainActor
+final class ApiClient: ObservableObject {
+    static let shared = ApiClient()
+
+    // ⚠️ 部署后端后, 把这里改成你的网关地址, 例如:
+    //     http://192.168.1.10:8787   (局域网)
+    //     https://api.你的域名       (公网, 需 HTTPS + 证书)
+    // 用 #define 方便在 Info.plist 里按 build configuration 覆盖。
+    private(set) var baseURL: URL
+
+    @Published var vehicles: [Vehicle] = []
+    @Published var selectedVIN: String = ""
+    @Published var isLoggedIn: Bool = false
+
+    // 简单会话缓存: token 存 Keychain/UserDefaults(这里用 UserDefaults 简化)
+    private let tokenKey = "zerorun.token"
+
+    init() {
+        let raw = Bundle.main.object(forInfoDictionaryKey: "ZRServerURL") as? String
+            ?? "http://192.168.1.10:8787"
+        self.baseURL = URL(string: raw)!
+    }
+
+    var token: String? {
+        get { UserDefaults.standard.string(forKey: tokenKey) }
+        set {
+            if let v = newValue { UserDefaults.standard.set(v, forKey: tokenKey) }
+            else { UserDefaults.standard.removeObject(forKey: tokenKey) }
+        }
+    }
+
+    // MARK: - 底层请求
+    private func request<T: Decodable>(_ path: String,
+                                       method: String = "GET",
+                                       body: [String: Any]? = nil,
+                                       as type: T.Type) async throws -> T {
+        var url = baseURL.appendingPathComponent(path)
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let body { req.httpBody = try JSONSerialization.data(withJSONObject: body) }
+
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        if http.statusCode == 401 {
+            throw APIError.unauthorized
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            let msg = String(data: data, encoding: .utf8) ?? "HTTP \(http.statusCode)"
+            throw APIError.server(msg)
+        }
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    // MARK: - 健康检查 / 登录
+    func health() async throws -> HealthResp {
+        try await request("api/health", as: HealthResp.self)
+    }
+
+    func sendCode(phone: String) async throws -> SimpleResp {
+        try await request("api/send_code", method: "POST", body: ["phone": phone], as: SimpleResp.self)
+    }
+
+    func login(phone: String, smsCode: String, pwd: String = "") async throws -> LoginResp {
+        let r = try await request("api/login", method: "POST",
+                                 body: ["phone": phone, "sms_code": smsCode, "pwd": pwd],
+                                 as: LoginResp.self)
+        self.vehicles = r.vehicles
+        self.isLoggedIn = true
+        return r
+    }
+
+    // MARK: - 数据
+    func fetchVehicles() async throws -> [Vehicle] {
+        struct R: Decodable { let vehicles: [Vehicle] }
+        let r = try await request("api/vehicles", as: R.self)
+        self.vehicles = r.vehicles
+        if selectedVIN.isEmpty { selectedVIN = r.vehicles.first?.vin ?? "" }
+        return r.vehicles
+    }
+
+    func fetchState(vin: String) async throws -> CarState {
+        struct R: Decodable { let state: CarState }
+        let r = try await request("api/state?vin=\(vin)", as: R.self)
+        return r.state
+    }
+
+    func control(vin: String, action: String, value: Any? = nil) async throws -> SimpleResp {
+        var body: [String: Any] = ["vin": vin, "action": action]
+        if let value { body["value"] = value }
+        return try await request("api/control", method: "POST", body: body, as: SimpleResp.self)
+    }
+}
+
+// MARK: - 响应模型
+struct HealthResp: Codable { let ok: Bool; let loggedIn: Bool; let vin: String
+    enum CodingKeys: String, CodingKey { case ok; case loggedIn; case vin } }
+
+struct SimpleResp: Codable { let ok: Bool }
+
+struct LoginResp: Codable {
+    let ok: Bool
+    let vehicles: [Vehicle]
+    enum CodingKeys: String, CodingKey { case ok; case vehicles }
+}
+
+// MARK: - 错误
+enum APIError: LocalizedError {
+    case unauthorized
+    case server(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .unauthorized: return "登录已失效, 请重新登录"
+        case .server(let m): return "服务异常: \(m)"
+        }
+    }
+}

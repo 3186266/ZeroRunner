@@ -1,0 +1,149 @@
+name: Build ZeroRunner IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      team_id:
+        description: 'Apple Developer Team ID (10 chars, e.g. ABC123DEFG)'
+        required: true
+      bundle_id:
+        description: 'Bundle ID (default: com.zerorun.app)'
+        required: false
+        default: 'com.zerorun.app'
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+
+      - name: Setup signing secrets
+        env:
+          TEAM_ID: ${{ github.event.inputs.team_id || vars.TEAM_ID }}
+          BUNDLE_ID: ${{ github.event.inputs.bundle_id || vars.BUNDLE_ID || 'com.zerorun.app' }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+        run: |
+          if [ -z "$TEAM_ID" ]; then
+            echo "ERROR: TEAM_ID is empty. Set it in repo Secrets (Settings → Secrets → Actions)."
+            exit 1
+          fi
+          echo "Team ID: $TEAM_ID"
+          echo "Bundle ID: $BUNDLE_ID"
+
+          # Write .p8 key
+          mkdir -p ~/private_keys
+          cat > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 <<EOF
+          ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+          EOF
+          echo "Key written."
+
+          # Patch project.pbxproj: inject Team ID and Bundle ID into build settings
+          PBXPROJ="ZeroRunner.xcodeproj/project.pbxproj"
+          sed -i '' "s/com.zerorun.app/$BUNDLE_ID/g" "$PBXPROJ"
+          sed -i '' "s/TEAMID/$TEAM_ID/g" "$PBXPROJ"
+          sed -i '' "s/ZRServerURL = .*/ZRServerURL = \"http:\/\/192.168.1.10:8787\";/g" "$PBXPROJ"
+          echo "Project patched."
+
+          # Patch Info.plist
+          PLIST="ZeroRunner/Info.plist"
+          sed -i '' "s/com.zerorun.app/$BUNDLE_ID/g" "$PLIST"
+          echo "Info.plist patched."
+
+      - name: Build and Archive
+        env:
+          TEAM_ID: ${{ github.event.inputs.team_id || vars.TEAM_ID }}
+          BUNDLE_ID: ${{ github.event.inputs.bundle_id || vars.BUNDLE_ID || 'com.zerorun.app' }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: |
+          # Resolve the .p8 key path for xcodebuild
+          KEY_PATH=~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+          # Find a matching provisioning profile (Automatic will create one)
+          xcodebuild clean \
+            -project ZeroRunner.xcodeproj \
+            -scheme ZeroRunner \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$TEAM_ID \
+            PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID \
+            APP_STORE_CONNECT_API_KEY_ID=$ASC_KEY_ID \
+            APP_STORE_CONNECT_API_ISSUER_ID=$ASC_ISSUER_ID \
+            APP_STORE_CONNECT_API_KEY_PATH="$KEY_PATH" \
+            | xcbeautize || xcodebuild clean \
+            -project ZeroRunner.xcodeproj \
+            -scheme ZeroRunner \
+            -configuration Release \
+            -destination 'generic/platform=iOS'
+
+          # Archive
+          xcodebuild archive \
+            -project ZeroRunner.xcodeproj \
+            -scheme ZeroRunner \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath ./build/ZeroRunner.xcarchive \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$TEAM_ID \
+            PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID \
+            APP_STORE_CONNECT_API_KEY_ID=$ASC_KEY_ID \
+            APP_STORE_CONNECT_API_ISSUER_ID=$ASC_ISSUER_ID \
+            APP_STORE_CONNECT_API_KEY_PATH="$KEY_PATH" \
+            | xcbeautize || xcodebuild archive \
+            -project ZeroRunner.xcodeproj \
+            -scheme ZeroRunner \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath ./build/ZeroRunner.xcarchive \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$TEAM_ID \
+            PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID
+
+          echo "Archive done."
+
+      - name: Export IPA
+        env:
+          TEAM_ID: ${{ github.event.inputs.team_id || vars.TEAM_ID }}
+          BUNDLE_ID: ${{ github.event.inputs.bundle_id || vars.BUNDLE_ID || 'com.zerorun.app' }}
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath ./build/ZeroRunner.xcarchive \
+            -exportPath ./build/ipa \
+            -exportOptionsPlist ./ExportOptions.plist \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$TEAM_ID \
+            PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID \
+            | xcbeautize || xcodebuild -exportArchive \
+            -archivePath ./build/ZeroRunner.xcarchive \
+            -exportPath ./build/ipa \
+            -exportOptionsPlist ./ExportOptions.plist \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$TEAM_ID \
+            PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID
+
+          ls -lh ./build/ipa/ || true
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeroRunner-iPA
+          path: build/ipa/*.ipa
+          retention-days: 30
+
+      - name: Upload dSYM
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeroRunner-dSYMs
+          path: build/ZeroRunner.xcarchive/dSYMs/**
+          retention-days: 30
