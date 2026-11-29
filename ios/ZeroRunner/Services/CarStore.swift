@@ -23,13 +23,13 @@ final class CarStore: ObservableObject {
             await refreshVehicles()
             startPolling()
         } catch {
-            lastError = error.localizedDescription
+            lastError = error.zh
         }
     }
 
     func refreshVehicles() async {
         do { _ = try await api.fetchVehicles() }
-        catch { lastError = error.localizedDescription }
+        catch { lastError = error.zh }
     }
 
     // MARK: 轮询
@@ -54,7 +54,7 @@ final class CarStore: ObservableObject {
             self.state = s
             self.lastError = nil
         } catch {
-            self.lastError = error.localizedDescription
+            self.lastError = error.zh
         }
     }
 
@@ -69,7 +69,7 @@ final class CarStore: ObservableObject {
             await tick()
             return true
         } catch {
-            lastError = error.localizedDescription
+            lastError = error.zh
             return false
         }
     }
