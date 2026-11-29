@@ -6,6 +6,8 @@ struct ProfileView: View {
     @EnvironmentObject var store: CarStore
     @State private var showServerEditor = false
     @State private var serverURL = ""
+    @State private var diagText = ""
+    @State private var showDiag = false
 
     var body: some View {
         ZStack {
@@ -20,6 +22,7 @@ struct ProfileView: View {
 
                     vehicleSection
                     serverSection
+                    diagSection
                     aboutSection
                     logoutButton
                 }
@@ -28,6 +31,53 @@ struct ProfileView: View {
             }
         }
         .sheet(isPresented: $showServerEditor) { serverEditor }
+        .alert("诊断结果", isPresented: $showDiag) {
+            Button("好", role: .cancel) {}
+        } message: {
+            Text(diagText)
+        }
+    }
+
+    // MARK: 诊断(收不到验证码时点这里看后端真实返回)
+    private var diagSection: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("登录诊断").font(.lrHead).foregroundColor(.lrText)
+                Button {
+                    Task { await runDiag() }
+                } label: {
+                    HStack {
+                        Image(systemName: "stethoscope").foregroundColor(.lrGreen)
+                        Text("检查后端与验证码状态").font(.lrBody).foregroundColor(.lrText)
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundColor(.lrTextFaint)
+                    }
+                }
+                Text("收不到验证码时点此, 查看零跑云的真实返回码")
+                    .font(.lrCaption).foregroundColor(.lrTextFaint)
+            }
+        }
+    }
+
+    private func runDiag() async {
+        do {
+            let d = try await api.diag()
+            let risk = (d["risk_cooldown_left"]?.value as? Int) ?? 0
+            let freq = (d["freq_cooldown_left"]?.value as? Int) ?? 0
+            let last = d["last_sms_result"]?.value
+            var lines: [String] = []
+            lines.append("风控冷却: \(risk / 60) 分钟 \(risk % 60) 秒")
+            lines.append("频率冷却: \(freq) 秒")
+            if let m = last as? [String: Any] {
+                lines.append("上次发码返回: \(m)")
+            } else {
+                lines.append("尚无发码记录")
+            }
+            diagText = lines.joined(separator: "\n")
+        } catch {
+            diagText = "读取失败: \(error.localizedDescription)\n请确认后端已启动、地址填写正确"
+        }
+        showDiag = true
     }
 
     // MARK: 车辆切换
