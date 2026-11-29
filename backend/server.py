@@ -148,18 +148,47 @@ def health():
 @app.post("/api/send_code")
 def send_code(req: SendCodeReq):
     c = get_client()
-    resp = c.send_sms_code(req.phone) if hasattr(c, "send_sms_code") else None
-    # 上游方法名兜底: login 内部可能已封装发码; 这里走协议常量直接发
-    if resp is None:
-        resp = _send_code_raw(c, req.phone)
+    try:
+        # 上游 request_sms_code 内部用 RSA(base64url) 加密手机号再请求;
+        # 手机号明文会被服务端报 1019 参数不能为空 → 收不到短信。
+        resp = c.request_sms_code(req.phone)
+    except Exception as e:
+        raise HTTPException(502, f"发送验证码失败: {e}")
+    bad = _code_of(resp)
+    if bad not in (None, 200, "200", 200.0):
+        detail = ""
+        if isinstance(resp, dict):
+            detail = str(resp.get("message") or resp.get("msg") or "")
+        raise HTTPException(400, f"发送验证码失败({bad}): {detail}".rstrip())
     return {"ok": True, "resp": resp}
+
+
+def _code_of(resp) -> Any:
+    """从上游响应里取业务码; 取不到返回 None(交调用方判定)。"""
+    if isinstance(resp, dict):
+        c = resp.get("code")
+        if c is None or isinstance(c, bool):
+            return None
+        return c
+    return None
 
 
 @app.post("/api/login")
 def login(req: LoginReq):
     c = get_client()
     # 上游 login: 手机号 + 验证码 -> 账号 token; 随后自动换车端 token
-    c.login(req.phone, req.sms_code)
+    try:
+        resp = c.login(req.phone, req.sms_code)
+    except Exception as e:
+        raise HTTPException(401, f"登录失败: {e}")
+    bad = _code_of(resp)
+    if bad not in (None, 200, "200", 200.0):
+        detail = ""
+        if isinstance(resp, dict):
+            detail = str(resp.get("message") or resp.get("msg") or "")
+        raise HTTPException(401, f"登录失败({bad}): {detail}".rstrip() or "登录失败")
+    if not (getattr(c.session, "token", "") and getattr(c.session, "car_token", "")):
+        raise HTTPException(401, "登录未返回有效凭证, 请检查验证码是否正确")
     if req.pwd:
         c.session.operate_pwd = req.pwd
         c.session.operate_pwd_mode = req.pwd_mode or "aes_jwt"
@@ -218,16 +247,6 @@ def control(req: ControlReq):
 
 
 # ── helpers ────────────────────────────────────────────────────────
-def _send_code_raw(c: LeapmotorClient, phone: str) -> Any:
-    """直接按协议发短信验证码(若上游 login 不暴露独立发码方法)。"""
-    import json, urllib.request, urllib.parse
-    url = ("https://appuser.leapmotor.cn/app-user/applogin/compliance/"
-           "sendmessagecode?" + urllib.parse.urlencode({"phoneNo": phone}))
-    req = urllib.request.Request(url, method="GET",
-                                 headers={"channel": "1", "deviceType": "Android",
-                                          "source": "leapmotor", "version": "1.22.98"})
-    with urllib.request.urlopen(req, timeout=15) as r:
-        return json.loads(r.read().decode("utf-8"))
 
 
 def _serialize_state(s) -> dict[str, Any]:
