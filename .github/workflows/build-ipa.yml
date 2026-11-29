@@ -24,6 +24,8 @@ jobs:
       - name: Build unsigned app
         run: |
           set -e
+          # CONFIGURATION_BUILD_DIR 由 xcodebuild 相对 project 目录(ios/)解析,
+          # 相对写法 "./ios/BuildDir" 会变成 ios/ios/BuildDir, 所以用绝对路径。
           xcodebuild \
             -project ios/ZeroRunner.xcodeproj \
             -scheme ZeroRunner \
@@ -31,8 +33,6 @@ jobs:
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath ./DerivedData \
-            # 绝对路径: CONFIGURATION_BUILD_DIR 是相对 xcodebuild 工作目录(ios/)解析的,
-            # 相对路径 "./ios/BuildDir" 会被解析成 ios/ios/BuildDir
             CONFIGURATION_BUILD_DIR="$PWD/ios/BuildDir" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
