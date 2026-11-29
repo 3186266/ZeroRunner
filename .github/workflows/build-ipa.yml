@@ -1,5 +1,8 @@
 name: Build Unsigned IPA
 
+# 未签名 IPA —— 配合 TrollStore / 巨魔 安装
+# 不需要 Team ID / .p8 / Apple 签名, 云端直接编译 arm64 包。
+
 on:
   workflow_dispatch:
   push:
@@ -28,7 +31,7 @@ jobs:
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath ./DerivedData \
-            CONFIGURATION_BUILD_DIR=./BuildDir \
+            CONFIGURATION_BUILD_DIR=./ios/BuildDir \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
@@ -36,12 +39,12 @@ jobs:
             ONLY_ACTIVE_ARCH=NO \
             clean build
           echo "=== Build output ==="
-          ls -la ./BuildDir
+          find . -name "ZeroRunner.app" -type d
 
       - name: Package IPA
         run: |
           set -e
-          APP=$(find ./BuildDir -maxdepth 1 -name "*.app" | head -1)
+          APP=$(find . -name "ZeroRunner.app" -type d | head -1)
           echo "App: $APP"
           if [ -z "$APP" ]; then
             echo "No .app found"
@@ -51,15 +54,15 @@ jobs:
           mkdir -p ./Payload ./out
           cp -R "$APP" ./Payload/
           cd ./Payload
-          zip -qry ../out/app.ipa .
+          zip -qry ../out/ZeroRunner.ipa .
           cd ..
           echo "=== IPA info ==="
-          ls -lh ./out/app.ipa
-          unzip -l ./out/app.ipa | head -15
+          ls -lh ./out/ZeroRunner.ipa
+          unzip -l ./out/ZeroRunner.ipa | head -15
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: ZeroRunner-unsigned
-          path: out/app.ipa
+          name: ZeroRunner-TrollStore-ipa
+          path: out/ZeroRunner.ipa
           retention-days: 30
