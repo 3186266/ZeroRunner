@@ -75,7 +75,7 @@ struct ProfileView: View {
             }
             diagText = lines.joined(separator: "\n")
         } catch {
-            diagText = "读取失败: \(error.localizedDescription)\n请确认后端已启动、地址填写正确"
+            diagText = "读取失败: \(error.zh)\n请确认后端已启动、地址填写正确"
         }
         showDiag = true
     }
