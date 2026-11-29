@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成 ZeroRunner 的 1024x1024 AppIcon PNG(白色汽车 + 品牌绿渐变圆角方块)。"""
+"""生成 ZeroRunner 的 AppIcon：品牌绿渐变 + 居中白色车形。
+同时输出：
+  1) Assets.xcassets/AppIcon.appiconset/AppIcon.png  (1024, asset catalog)
+  2) ZeroRunner/AppIcon.png                          (180,  bundle 根目录兜底)
+"""
 import os
 from PIL import Image, ImageDraw
 
-OUT = os.path.join(os.path.dirname(__file__), "ZeroRunner", "Assets.xcassets",
-                   "AppIcon.appiconset", "AppIcon.png")
+HERE = os.path.dirname(__file__)
+ICONS = os.path.join(HERE, "ZeroRunner", "Assets.xcassets", "AppIcon.appiconset", "AppIcon.png")
+FALLBACK = os.path.join(HERE, "ZeroRunner", "AppIcon.png")
 SIZE = 1024
 
-# 品牌绿渐变(绿 -> 深绿)
-TOP = (0, 190, 120)
-BOTTOM = (0, 120, 76)
+TOP = (18, 205, 130)
+BOTTOM = (0, 118, 78)
 
 img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
 px = img.load()
-rad = 220  # 圆角半径(视觉)
+rad = 224
 for y in range(SIZE):
     t = y / (SIZE - 1)
     r, g, b = (int(TOP[i] + (BOTTOM[i] - TOP[i]) * t) for i in range(3))
     for x in range(SIZE):
-        # 圆角方块遮罩
         if (x < rad and y < rad and (x - rad) ** 2 + (y - rad) ** 2 > rad * rad) or \
            (x > SIZE - rad and y < rad and (x - (SIZE - rad)) ** 2 + (y - rad) ** 2 > rad * rad) or \
            (x < rad and y > SIZE - rad and (x - rad) ** 2 + (y - (SIZE - rad)) ** 2 > rad * rad) or \
@@ -28,21 +31,22 @@ for y in range(SIZE):
         px[x, y] = (r, g, b, 255)
 
 d = ImageDraw.Draw(img, "RGBA")
-# 车身(白, 圆角矩形)
-body = (196, 224, 255, 255)  # 半透明白, 观感干净
-d.rounded_rectangle([430, 640, 794, 800], radius=46, fill=body)
-# 车顶(挡风玻璃)
-d.rounded_rectangle([512, 520, 706, 660], radius=38, fill=body)
-# 卧室/尾箱分界
-d.rectangle([706, 660, 794, 800], fill=body)
-# 车轮 4 个
-for cx, cy in [(520, 790), (774, 790), (520, 856), (774, 856)]:
-    d.ellipse([cx - 42, cy - 42, cx + 42, cy + 42], fill=(255, 255, 255, 235))
-    d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=(20, 110, 80, 255))
+white = (255, 255, 255, 255)
+# 居中车身（侧视 SUV），整体放在画面中央
+d.rounded_rectangle([250, 470, 790, 660], radius=44, fill=white)
+# 车顶/驾驶舱
+d.rounded_rectangle([330, 350, 690, 495], radius=40, fill=white)
+# 车窗（挖出绿色，形成对比）
+d.rounded_rectangle([370, 382, 648, 468], radius=24,
+                    fill=(int(TOP[0]*0.75), int(TOP[1]*0.75), int(TOP[2]*0.75), 255))
+d.rectangle([505, 382, 520, 468], fill=white)  # 中柱
+# 车轮
+for cx in (370, 672):
+    d.ellipse([cx - 62, 620, cx + 62, 744], fill=white)
+    d.ellipse([cx - 28, 654, cx + 28, 710], fill=(0, 118, 78, 255))
 
-img.convert("RGBA").save(OUT, "PNG")
-print("写入:", OUT, os.path.getsize(OUT), "bytes")
-
-# 校验尺寸
-with Image.open(OUT) as im:
-    print("PNG 尺寸:", im.size, "mode:", im.mode)
+os.makedirs(os.path.dirname(ICONS), exist_ok=True)
+img.save(ICONS, "PNG")
+img.resize((180, 180), Image.LANCZOS).save(FALLBACK, "PNG")
+print("catalog:", ICONS, os.path.getsize(ICONS), "bytes")
+print("fallback:", FALLBACK, os.path.getsize(FALLBACK), "bytes")
