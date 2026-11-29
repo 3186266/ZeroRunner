@@ -6,7 +6,8 @@
   1) PBXSourcesBuildPhase.files 必须引用 PBXBuildFile 的 UUID, 不是 PBXFileReference
   2) PBXProject 与 Products PBXGroup 必须用不同 UUID (上一版都用 ROOT 导致冲突)
   3) group children 里不能引用未定义的 PBXFileReference (上一版 INFO_PLIST 悬空)
-  4) scheme 的 BlueprintIdentifier 必须与 PBXNativeTarget UUID 完全一致
+  4) 资产目录 Assets.xcassets 必须有 FileReference + 在 Resources phase 挂 PBXBuildFile
+  5) scheme 的 BlueprintIdentifier 必须与 PBXNativeTarget UUID 完全一致
 所有 UUID 用 uuid5 固定, 可重复生成。
 """
 import os
@@ -38,6 +39,8 @@ TARGET_DBG = U("target_dbg")
 TARGET_REL = U("target_rel")
 PROJ_DBG = U("project_dbg")
 PROJ_REL = U("project_rel")
+ASSET_REF = U("asset_catalog_ref")       # PBXFileReference (Assets.xcassets)
+ASSET_BF = U("asset_catalog_bf")         # PBXBuildFile (Assets.xcassets in Resources)
 
 # ---- 源文件清单 (相对 ZeroRunner/ 目录) ----
 FILES = [
@@ -90,11 +93,13 @@ def build_pbxproj():
     A("")
     A("/* Begin PBXBuildFile section */")
     L.extend(build_file_lines)
+    A(f'\t\t{ASSET_BF} /* Assets.xcassets in Resources */ = {{isa = PBXBuildFile; fileRef = {ASSET_REF} /* Assets.xcassets */; }};')
     A("/* End PBXBuildFile section */")
     A("")
     A("/* Begin PBXFileReference section */")
     A(f'\t{PRODUCT_REF} /* ZeroRunner.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZeroRunner.app; sourceTree = BUILT_PRODUCTS_DIR; }};')
     L.extend(file_ref_lines)
+    A(f'\t{ASSET_REF} /* Assets.xcassets */ = {{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "ZeroRunner/Assets.xcassets"; sourceTree = "<group>"; }};')
     A("/* End PBXFileReference section */")
     A("")
     A("/* Begin PBXFrameworksBuildPhase section */")
@@ -112,6 +117,7 @@ def build_pbxproj():
     A("\t\tisa = PBXGroup;")
     A("\t\tchildren = (")
     L.extend(group_children)
+    A(f'\t\t\t{ASSET_REF} /* Assets.xcassets */,')
     A(f'\t\t\t{PRODUCTS_GROUP} /* Products */,')
     A("\t\t);")
     A('\t\tsourceTree = "<group>";')
@@ -182,6 +188,7 @@ def build_pbxproj():
     A("\t\tisa = PBXResourcesBuildPhase;")
     A("\t\tbuildActionMask = 2147483647;")
     A("\t\tfiles = (")
+    A(f'\t\t\t{ASSET_BF} /* Assets.xcassets in Resources */,')
     A("\t\t);")
     A("\t\trunOnlyForDeploymentPostprocessing = 0;")
     A("\t};")
