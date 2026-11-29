@@ -12,6 +12,8 @@ struct LoginView: View {
     @State private var loggingIn = false
     @State private var countdown = 0
     @State private var msg = ""
+    @State private var showServerEditor = false
+    @State private var serverDraft = ""
 
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -26,6 +28,7 @@ struct LoginView: View {
                 pwdField
                 sendButton
                 loginButton
+                serverHint
                 if !msg.isEmpty {
                     Text(msg).font(.lrCaption).foregroundColor(.lrOrange).multilineTextAlignment(.center)
                 }
@@ -33,8 +36,56 @@ struct LoginView: View {
             }
             .padding(.horizontal, 28)
         }
+        .sheet(isPresented: $showServerEditor) { serverEditor }
         .onReceive(timer) { _ in
             if countdown > 0 { countdown -= 1; if countdown == 0 { sending = false } }
+        }
+    }
+
+    // 登录页直接显示当前服务器地址, 一点就能改 —— 避免用户不知道要改默认占位地址
+    private var serverHint: some View {
+        Button {
+            serverDraft = api.baseURL.absoluteString
+            showServerEditor = true
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "server.rack").font(.lrCaption)
+                Text("服务器：\(api.baseURL.absoluteString)  点击修改")
+                    .font(.lrCaption)
+            }
+            .foregroundColor(.lrTextFaint)
+        }
+    }
+
+    private var serverEditor: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("后端网关地址").font(.lrHead).foregroundColor(.lrText)
+                Text("填运行 python server.py 的电脑局域网 IP，手机与电脑需在同一 WiFi。")
+                    .font(.lrCaption).foregroundColor(.lrTextSub)
+                TextField("http://192.168.1.10:8787", text: $serverDraft)
+                    .textFieldStyle(.roundedBorder)
+                    .keyboardType(.URL)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+                Button("保存") {
+                    api.setBaseURL(serverDraft)
+                    showServerEditor = false
+                    msg = "服务器地址已更新"
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 12)
+                .background(Color.lrGreen).foregroundColor(.black)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                Spacer()
+            }
+            .padding(20)
+            .navigationTitle("服务器设置")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("关闭") { showServerEditor = false }
+                }
+            }
         }
     }
 
