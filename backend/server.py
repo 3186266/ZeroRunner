@@ -27,6 +27,7 @@ import os
 import sys
 import pathlib
 import logging
+import time
 from dataclasses import asdict
 from typing import Any
 
@@ -64,6 +65,19 @@ app.add_middleware(
 
 SESSION_FILE = _HERE / "session.json"
 client: LeapmotorClient | None = None
+
+# ── 验证码业务码 / 风控冷却 ─────────────────────────────────────────
+# 上游实测: 1023=环境疑似高风险(冷却中), 36=发送频繁。
+# 关键: 1023 后继续请求会**不断续期**冷却时间 —— 必须在本地挡住,
+# 冷却期内直接返回提示, 绝不把请求发到上游。
+RISK_COOLDOWN = 1023
+SMS_TOO_OFTEN = 36
+SMS_CODE_EXPIRED = 100116
+COOLDOWN_SECONDS = 30 * 60          # 保守等 30 分钟(上游建议 >=30min)
+FREQ_SECONDS = 65                   # 36 之后至少等 65s(上游限制 60s)
+_risk_until = 0.0                   # 风控冷却截止 unix 时间
+_freq_until = 0.0                   # 发送频繁截止 unix 时间
+_last_sms_result: dict = {}         # 最近一次发码的原始响应(供诊断)
 
 
 # ── 客户端单例: 加载/持久化 session ──────────────────────────────────
@@ -145,8 +159,23 @@ def health():
     return {"ok": True, "logged_in": bool(c.session.usable), "vin": c.session.car_vin}
 
 
+def _wait_hint(until: float) -> str:
+    left = max(1, int(until - time.time()))
+    return f"还需等待约 {left // 60} 分 {left % 60} 秒"
+
+
 @app.post("/api/send_code")
 def send_code(req: SendCodeReq):
+    global _risk_until, _freq_until, _last_sms_result
+    now = time.time()
+
+    # 本地冷却闸门: 绝不在冷却期内把请求发到上游(否则会不断续期风控)
+    if now < _risk_until:
+        raise HTTPException(429, f"账号处于风控冷却中(1023)，{_wait_hint(_risk_until)}。"
+                                 "期间不要重复点击，否则冷却会延长。")
+    if now < _freq_until:
+        raise HTTPException(429, f"验证码发送过于频繁(36)，{_wait_hint(_freq_until)}再试。")
+
     c = get_client()
     try:
         # 上游 request_sms_code 内部用 RSA(base64url) 加密手机号再请求;
@@ -154,13 +183,38 @@ def send_code(req: SendCodeReq):
         resp = c.request_sms_code(req.phone)
     except Exception as e:
         raise HTTPException(502, f"发送验证码失败: {e}")
+
+    if not isinstance(resp, dict):
+        resp = {"code": None, "raw": str(resp)}
+    _last_sms_result = dict(resp)
     bad = _code_of(resp)
+    detail = str(resp.get("message") or resp.get("msg") or "")
+
+    if bad == RISK_COOLDOWN:
+        _risk_until = time.time() + COOLDOWN_SECONDS
+        log.warning("触发风控 1023，本地冷却 %d 秒: %s", COOLDOWN_SECONDS, detail)
+        raise HTTPException(429, f"账号环境疑似高风险(1023)：{detail}。"
+                                 f"请静默等待 30 分钟后再试，期间重复请求会延长冷却。")
+    if bad == SMS_TOO_OFTEN:
+        _freq_until = time.time() + FREQ_SECONDS
+        raise HTTPException(429, f"验证码发送过于频繁(36)：{detail}。请 {FREQ_SECONDS} 秒后再试。")
     if bad not in (None, 200, "200", 200.0):
-        detail = ""
-        if isinstance(resp, dict):
-            detail = str(resp.get("message") or resp.get("msg") or "")
         raise HTTPException(400, f"发送验证码失败({bad}): {detail}".rstrip())
-    return {"ok": True, "resp": resp}
+
+    return {"ok": True, "code": bad, "msg": detail or "已发送"}
+
+
+@app.get("/api/diag")
+def diag():
+    """诊断: 显示最近一次发码的真实上游响应与冷却状态(排障用)。"""
+    now = time.time()
+    return {
+        "ok": True,
+        "risk_cooldown_left": max(0, int(_risk_until - now)),
+        "freq_cooldown_left": max(0, int(_freq_until - now)),
+        "last_sms_result": _last_sms_result,
+        "device_id": getattr(get_client().session, "device_id", ""),
+    }
 
 
 def _code_of(resp) -> Any:
@@ -175,6 +229,10 @@ def _code_of(resp) -> Any:
 
 @app.post("/api/login")
 def login(req: LoginReq):
+    global _risk_until
+    if time.time() < _risk_until:
+        raise HTTPException(429, f"账号处于风控冷却中(1023)，{_wait_hint(_risk_until)}。"
+                                 "期间不要重复尝试，否则冷却会延长。")
     c = get_client()
     # 上游 login: 手机号 + 验证码 -> 账号 token; 随后自动换车端 token
     try:
@@ -182,10 +240,15 @@ def login(req: LoginReq):
     except Exception as e:
         raise HTTPException(401, f"登录失败: {e}")
     bad = _code_of(resp)
+    detail = ""
+    if isinstance(resp, dict):
+        detail = str(resp.get("message") or resp.get("msg") or "")
+    if bad == RISK_COOLDOWN:
+        _risk_until = time.time() + COOLDOWN_SECONDS
+        log.warning("登录触发风控 1023，本地冷却 %d 秒", COOLDOWN_SECONDS)
+        raise HTTPException(429, f"账号环境疑似高风险(1023)：{detail}。"
+                                 "请静默等待 30 分钟后再试，期间重复尝试会延长冷却。")
     if bad not in (None, 200, "200", 200.0):
-        detail = ""
-        if isinstance(resp, dict):
-            detail = str(resp.get("message") or resp.get("msg") or "")
         raise HTTPException(401, f"登录失败({bad}): {detail}".rstrip() or "登录失败")
     if not (getattr(c.session, "token", "") and getattr(c.session, "car_token", "")):
         raise HTTPException(401, "登录未返回有效凭证, 请检查验证码是否正确")
