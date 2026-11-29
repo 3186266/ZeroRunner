@@ -194,7 +194,7 @@ extension APIError {
         case .dataNotAllowed:
             return "当前不允许使用移动数据，请开启 WiFi 或允许蜂窝数据。"
         default:
-            return "网络请求失败（错误码 \(e.errorCode)）：\(e.errorDescription ?? "未知错误")"
+            return "网络请求失败（错误码 \(e.errorCode)），请检查网络与服务器地址"
         }
     }
 }
