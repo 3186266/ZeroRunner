@@ -1,34 +1,20 @@
 import SwiftUI
 import MapKit
 
-// 定位页: Apple 地图上显示车辆当前位置 + 朝向。坐标已是 WGS-84(苹果地图口径)。
+// 定位页: Apple 地图上显示车辆当前位置。坐标已是 WGS-84(苹果地图口径)。
+// 用 MKMapView(UIViewRepresentable) 而非 SwiftUI Map, 兼容 iOS 16。
 struct LocationView: View {
     @EnvironmentObject var store: CarStore
-    @State private var position: MapCameraPosition = .region(
-        MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 31.23, longitude: 121.47),
-                           span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05))
+    @State private var region = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 31.23, longitude: 121.47),
+        span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
     )
     @State private var follow = true
 
     var body: some View {
         ZStack(alignment: .top) {
-            Map(position: $position) {
-                if let s = store.state, let coord = s.location {
-                    Annotation("车辆", coordinate: coord) {
-                        ZStack {
-                            Circle().fill(Color.lrGreen.opacity(0.25)).frame(width: 46, height: 46)
-                            Image(systemName: "car.fill")
-                                .font(.system(size: 18))
-                                .foregroundColor(.white)
-                                .padding(10)
-                                .background(Circle().fill(Color.lrGreen))
-                                .shadow(radius: 4)
-                        }
-                    }
-                }
-            }
-            .mapStyle(.standard(elevation: .realistic))
-            .ignoresSafeArea(edges: .bottom)
+            MapViewRepresentable(region: $region, coordinate: store.state?.location)
+                .ignoresSafeArea(edges: .bottom)
 
             // 顶部信息卡
             VStack(spacing: 12) {
@@ -38,7 +24,7 @@ struct LocationView: View {
                         Text(coordText).font(.lrCaption).foregroundColor(.lrTextSub)
                     }
                     Spacer()
-                    Button { follow = true } label: {
+                    Button { follow = true; recenter() } label: {
                         Image(systemName: "location.fill")
                             .foregroundColor(.lrText)
                             .padding(12)
@@ -60,12 +46,19 @@ struct LocationView: View {
             .padding(.horizontal, 20)
             .padding(.top, 8)
         }
-        .onChange(of: store.state) { _, s in
-            guard follow, let coord = s?.location else { return }
-            withAnimation {
-                position = .region(MKCoordinateRegion(center: coord,
-                    span: MKCoordinateSpan(latitudeDelta: 0.04, longitudeDelta: 0.04)))
-            }
+        // iOS 16 版本 onChange 只有一个参数闭包
+        .onChange(of: store.state?.collectTime) { _ in
+            guard follow, let coord = store.state?.location else { return }
+            recenter(to: coord)
+        }
+    }
+
+    private func recenter(to coord: CLLocationCoordinate2D? = nil) {
+        let c = coord ?? store.state?.location
+        guard let c else { return }
+        withAnimation {
+            region = MKCoordinateRegion(center: c,
+                span: MKCoordinateSpan(latitudeDelta: 0.04, longitudeDelta: 0.04))
         }
     }
 
@@ -80,5 +73,30 @@ struct LocationView: View {
     private var rangeText: String {
         guard let r = store.state?.rangeKm else { return "续航 --" }
         return "续航 \(Int(r)) km"
+    }
+}
+
+// MARK: - MKMapView 包装
+struct MapViewRepresentable: UIViewRepresentable {
+    @Binding var region: MKCoordinateRegion
+    var coordinate: CLLocationCoordinate2D?
+
+    func makeUIView(context: Context) -> MKMapView {
+        let map = MKMapView(frame: .zero)
+        map.showsUserLocation = false
+        map.userInteractionEnabled = true
+        return map
+    }
+
+    func updateUIView(_ map: MKMapView, context: Context) {
+        map.setRegion(region, animated: true)
+        // 移除旧标注
+        map.removeAnnotations(map.annotations.filter { $0 is MKPointAnnotation })
+        if let coord = coordinate {
+            let pin = MKPointAnnotation()
+            pin.coordinate = coord
+            pin.title = "车辆"
+            map.addAnnotation(pin)
+        }
     }
 }

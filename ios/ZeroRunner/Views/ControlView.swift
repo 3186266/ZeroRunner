@@ -178,7 +178,7 @@ struct SectionCard<Content: View>: View {
     let icon: String
     @ViewBuilder let content: Content
     init(title: String, icon: String, @ViewBuilder content: () -> Content) {
-        self.title = title; self.icon = icon; self.content = content
+        self.title = title; self.icon = icon; self.content = content()
     }
     var body: some View {
         GlassCard {

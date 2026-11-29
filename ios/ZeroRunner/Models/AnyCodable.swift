@@ -1,7 +1,7 @@
 import Foundation
 
 // 轻量 Codable 包装, 用来接住任意 JSON 值(行程/能耗接口字段不固定)。
-struct AnyCodable: Codable, Hashable {
+struct AnyCodable: Codable {
     let value: Any
 
     init(_ value: Any) { self.value = value }
@@ -21,7 +21,7 @@ struct AnyCodable: Codable, Hashable {
     func encode(to encoder: Encoder) throws {
         var c = encoder.singleValueContainer()
         switch value {
-        case is Null: try c.encodeNil()
+        case is NSNull: try c.encodeNil()
         case let b as Bool: try c.encode(b)
         case let i as Int: try c.encode(i)
         case let d as Double: try c.encode(d)

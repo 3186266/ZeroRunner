@@ -131,8 +131,8 @@ struct ProfileView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .foregroundColor(.lrText)
                     Button {
-                        if let u = URL(string: serverURL.trimmingCharacters(in: .whitespaces)) {
-                            api.baseURL = u
+                        if !serverURL.trimmingCharacters(in: .whitespaces).isEmpty {
+                            api.setBaseURL(serverURL)
                             UserDefaults.standard.set(serverURL, forKey: "zerorun.serverURL")
                             showServerEditor = false
                         }

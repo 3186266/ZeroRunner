@@ -27,6 +27,13 @@ final class ApiClient: ObservableObject {
         self.baseURL = URL(string: raw)!
     }
 
+    // 允许「我的」页在运行时切换服务器地址
+    func setBaseURL(_ raw: String) {
+        guard let u = URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
+              u.scheme == "http" || u.scheme == "https" else { return }
+        self.baseURL = u
+    }
+
     var token: String? {
         get { UserDefaults.standard.string(forKey: tokenKey) }
         set {

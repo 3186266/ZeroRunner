@@ -41,7 +41,7 @@ struct TripsView: View {
             }
         }
         .task { await load() }
-        .onChange(of: days) { _, _ in Task { await load() } }
+        .onChange(of: days) { _ in Task { await load() } }
     }
 
     // MARK: 汇总卡

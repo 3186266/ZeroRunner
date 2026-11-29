@@ -47,7 +47,7 @@ struct HomeView: View {
     private var subtitle: String {
         guard let s = store.state else { return "正在连接…" }
         if let sp = s.speed, sp > 1 { return "行驶中 · \(Int(sp)) km/h" }
-        if let c = s.collectTime { return "更新于 \(RelativeTimeFormatter.string(from: c))" }
+        if s.collectTime > 0 { return "更新于 \(RelativeTimeFormatter.string(from: s.collectTime))" }
         return "在线"
     }
 
