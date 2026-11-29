@@ -64,11 +64,11 @@ final class ApiClient: ObservableObject {
         if http.statusCode == 429 {
             // 风控/频率冷却: 后端已挡住, 直接展示可读提示(去掉 FastAPI 的 JSON 外壳)
             let raw = String(data: data, encoding: .utf8) ?? "请求过于频繁"
-            throw APIError.cooldown(Self.friendlyMessage(raw))
+            throw APIError.cooldown(APIError.friendlyMessage(raw))
         }
         guard (200..<300).contains(http.statusCode) else {
             let msg = String(data: data, encoding: .utf8) ?? "HTTP \(http.statusCode)"
-            throw APIError.server(Self.friendlyMessage(msg))
+            throw APIError.server(APIError.friendlyMessage(msg))
         }
         return try JSONDecoder().decode(T.self, from: data)
     }
