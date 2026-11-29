@@ -31,7 +31,9 @@ jobs:
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath ./DerivedData \
-            CONFIGURATION_BUILD_DIR=./ios/BuildDir \
+            # 绝对路径: CONFIGURATION_BUILD_DIR 是相对 xcodebuild 工作目录(ios/)解析的,
+            # 相对路径 "./ios/BuildDir" 会被解析成 ios/ios/BuildDir
+            CONFIGURATION_BUILD_DIR="$PWD/ios/BuildDir" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
@@ -40,6 +42,15 @@ jobs:
             clean build
           echo "=== Build output ==="
           find . -name "ZeroRunner.app" -type d
+          # 資源驗證: Assets.xcassets 必須產出 Assets.car, 否則圖標/任何資產都不會進包
+          APP=$(find . -name "ZeroRunner.app" -type d | head -1)
+          echo "Resolved app: $APP"
+          if [ ! -f "$APP/Assets.car" ]; then
+            echo "::error::Assets.car missing in $APP — asset catalog was not linked into the bundle"
+            unzip -l "$APP" 2>/dev/null || ls -la "$APP"
+            exit 1
+          fi
+          echo "OK: Assets.car present ($(stat -f%z "$APP/Assets.car" 2>/dev/null || stat -c%s "$APP/Assets.car") bytes)"
 
       - name: Package IPA
         run: |
