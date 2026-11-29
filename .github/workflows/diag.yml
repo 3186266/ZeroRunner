@@ -3,7 +3,11 @@ on:
   workflow_dispatch:
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-13, macos-latest, macos-15]
+    runs-on: ${{ matrix.os }}
     steps:
-      - name: Hello
-        run: echo "ACTIONS_WORKS"
+      - name: Check runner
+        run: echo "RUNNER_OK ${{ matrix.os }}"; sw_vers 2>/dev/null || true
