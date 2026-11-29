@@ -54,6 +54,15 @@ jobs:
             exit 1
           fi
           echo "OK: Assets.car present ($(stat -f%z "$APP/Assets.car" 2>/dev/null || stat -c%s "$APP/Assets.car") bytes)"
+          # 图标双保险: 把实体 PNG 拷进 bundle 根目录(CFBundleIconFile 兜底), 防止 car 里 appicon 槽位为空
+          if [ -f ios/ZeroRunner/AppIcon.png ]; then
+            cp ios/ZeroRunner/AppIcon.png "$APP/AppIcon.png"
+            echo "OK: fallback AppIcon.png copied ($(stat -f%z "$APP/AppIcon.png" 2>/dev/null || stat -c%s "$APP/AppIcon.png") bytes)"
+          else
+            echo "::warning::fallback AppIcon.png missing at ios/ZeroRunner/AppIcon.png"
+          fi
+          echo "=== Icon files in bundle ==="
+          ls -la "$APP" | grep -i icon || true
 
       - name: Package IPA
         run: |
